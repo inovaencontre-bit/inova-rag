@@ -31,7 +31,8 @@ Cada etapa é um programa em `src/` e pode rodar de novo sem duplicar nada.
 
 ```
 src/                 etapas do pipeline, busca (buscar.py) e acesso ao banco (db.py)
-sql/                 esquema do Supabase (tabelas, vetores, regras de segurança)
+sql/                 esquema do Supabase (tabelas, vetores, regras de segurança) e funções de leitura
+colab/               notebooks do Colab (só leitura) e o gerador deles
 notebooks/           gerar_painel.py, gerar_workflow.py (geram os notebooks) e limpar_saidas.py
 tests/               perguntas de teste (escritas pelo assistente: servem só para ver o comportamento)
 docs/                plano de avaliação e guia para leigos
@@ -84,6 +85,9 @@ Só **uma pessoa** deve publicar, porque cada publicação substitui todo o cont
 
 - `notebooks/workflow.ipynb`: acompanha **uma patente** por todas as etapas e deixa fazer perguntas.
 - `notebooks/painel_inova.ipynb`: painel com números e comparações.
+
+- `colab/1_explorar.ipynb` e `colab/2_buscar.ipynb`: **somente leitura**, para rodar no Google Colab e ler do Supabase
+  (explorar os dados; fazer perguntas). Passo a passo em [`colab/LEIAME.md`](colab/LEIAME.md). Gerados por `python colab/gerar_colab.py`.
 
 Os notebooks são **gerados** (`python notebooks/gerar_painel.py`, `python notebooks/gerar_workflow.py`): **edite os geradores,
 não o `.ipynb`**. Antes de commitar um notebook que você executou, remova as saídas (elas guardam caminhos do seu computador):

@@ -1,0 +1,322 @@
+"""Gera os notebooks do Colab (só leitura): colab/1_explorar.ipynb e colab/2_buscar.ipynb.
+
+Editar ESTE arquivo, não os .ipynb (regerar sobrescreve). Rodar:  python colab/gerar_colab.py
+
+Os notebooks são AUTOCONTIDOS: não clonam o repositório (ele é privado) e só precisam de dois "Secrets" do Colab:
+SUPABASE_URL e SUPABASE_ANON_KEY (chave pública de leitura; veja colab/LEIAME.md).
+Eles falam com o Supabase pela API REST e pelas funções de sql/leitura_funcoes.sql.
+"""
+from pathlib import Path
+
+import nbformat as nbf
+
+PASTA = Path(__file__).resolve().parent
+
+# --------------------------------------------------------------------------- código compartilhado
+# Este texto vira a 1ª célula de código dos dois notebooks (e é testado por tests/test_colab_helpers.py).
+SETUP = '''\
+# Conexão com o Supabase (somente leitura).
+# No Colab: ícone da CHAVE na barra da esquerda -> "Adicionar novo segredo":
+#   SUPABASE_URL       (ex.: https://abcdxyz.supabase.co)
+#   SUPABASE_ANON_KEY  (a chave pública "anon"/"publishable"; ela só lê)
+# e ligue "Acesso ao notebook" em cada um. Nunca escreva a chave dentro do notebook.
+import os
+import requests
+
+def _segredo(nome):
+    try:
+        from google.colab import userdata
+        return userdata.get(nome)
+    except ImportError:                               # fora do Colab: variável de ambiente ou arquivo .env
+        try:
+            from dotenv import load_dotenv
+            load_dotenv()
+        except ImportError:
+            pass
+        valor = os.environ.get(nome)
+        if not valor:
+            raise RuntimeError(f"Falta a variável {nome}.")
+        return valor
+    except Exception as e:                            # segredo não criado ou sem acesso ao notebook
+        raise RuntimeError(f"Segredo {nome} não encontrado (ou sem 'Acesso ao notebook'). Veja as instruções acima.") from e
+
+URL = _segredo("SUPABASE_URL").rstrip("/")
+_CHAVE = _segredo("SUPABASE_ANON_KEY")
+# Chaves novas (sb_publishable_...) vão só em "apikey"; as antigas (JWT) vão também em "Authorization".
+CAB = {"apikey": _CHAVE} if _CHAVE.startswith("sb_") else {"apikey": _CHAVE, "Authorization": f"Bearer {_CHAVE}"}
+
+
+def tabela(nome, select="*", filtros=None, ordem=None):
+    """Lê uma tabela inteira (ou filtrada) em páginas de 1.000 linhas. Devolve lista de dicionários."""
+    linhas, passo, ini = [], 1000, 0
+    params = {"select": select, **(filtros or {})}
+    if ordem:
+        params["order"] = ordem
+    while True:
+        r = requests.get(f"{URL}/rest/v1/{nome}", params=params, timeout=60,
+                         headers={**CAB, "Range-Unit": "items", "Range": f"{ini}-{ini + passo - 1}"})
+        r.raise_for_status()
+        lote = r.json()
+        linhas += lote
+        if len(lote) < passo:
+            return linhas
+        ini += passo
+
+
+def contar(nome):
+    """Quantas linhas tem a tabela (sem baixá-las)."""
+    r = requests.get(f"{URL}/rest/v1/{nome}", params={"select": "*"}, timeout=60,
+                     headers={**CAB, "Prefer": "count=exact", "Range-Unit": "items", "Range": "0-0"})
+    r.raise_for_status()
+    return int(r.headers["Content-Range"].split("/")[-1])
+
+
+def rpc(nome, **argumentos):
+    """Chama uma função de sql/leitura_funcoes.sql."""
+    r = requests.post(f"{URL}/rest/v1/rpc/{nome}", json=argumentos, headers=CAB, timeout=60)
+    r.raise_for_status()
+    return r.json()
+
+print("Conectado a", URL.split("//")[-1])
+'''
+
+# Busca: mesma lógica de src/buscar.py (palavras, vetor, híbrida por RRF), mas lendo do Supabase.
+BUSCA = '''\
+import re
+import unicodedata
+
+STOPWORDS = set("""
+a à ao aos as às o os um uma uns umas de da das do dos dum duma em na nas no nos num numa por pela pelas pelo pelos
+para pra com sem sob sobre contra entre e ou mas que se é são ser foi como mais menos muito muita muitos muitas já também
+eu tu ele ela nós vós eles elas me te lhe nos vos lhes meu minha seu sua seus suas este esta isto esse essa isso
+aquele aquela aquilo qual quais quem onde quando porque porquê há ter tem têm tinha existe existem algum alguma
+alguns algumas patente patentes invenção invencao ufrj quero queria gostaria procuro procurando sobre coisa coisas
+""".split())
+RRF_K = 60            # constante usual do Reciprocal Rank Fusion
+MODELO_NOME = "bge-m3"
+MODOS = ("hibrida", "palavras", "vetor")
+
+
+def sem_acento(t):
+    return "".join(c for c in unicodedata.normalize("NFD", t) if unicodedata.category(c) != "Mn")
+
+
+def termos(consulta):
+    ts = [t.lower() for t in re.findall(r"\\w+", consulta)]
+    return [t for t in ts if t not in STOPWORDS and len(t) > 1]
+
+
+def marcar(texto, ts, largura=260):
+    """Recorta ~largura caracteres e põe [colchetes] nas palavras da pergunta (sem acento, palavra inteira)."""
+    alvo = {sem_acento(t) for t in ts}
+    texto = " ".join(texto.split())
+    marcas = [m for m in re.finditer(r"\\w+", texto) if sem_acento(m.group().lower()) in alvo]
+    ini = max(0, (marcas[0].start() if marcas else 0) - 60)
+    trecho = texto[ini:ini + largura]
+    trecho = re.sub(r"\\w+", lambda m: f"[{m.group()}]" if sem_acento(m.group().lower()) in alvo else m.group(), trecho)
+    return ("… " if ini else "") + trecho + (" …" if ini + largura < len(texto) else "")
+
+
+def rank_palavras(consulta, k=60):
+    ts = list(dict.fromkeys(termos(consulta)))
+    return [(r["chunk_id"], r["nota"]) for r in rpc("buscar_palavras", termos=ts, k=k)] if ts else []
+
+
+def rank_vetor(consulta, k=60):
+    v = modelo.encode([consulta], normalize_embeddings=True, show_progress_bar=False)[0]
+    texto_vetor = "[" + ",".join(f"{x:.6f}" for x in v) + "]"
+    return [(r["chunk_id"], r["nota"]) for r in rpc("buscar_vetor", consulta=texto_vetor, k=k, p_modelo=MODELO_NOME)]
+
+
+def fundir(listas):
+    """RRF: quem aparece bem colocado em mais de uma lista sobe. listas = [[chunk_id, ...], ...]"""
+    notas = {}
+    for lista in listas:
+        for pos, cid in enumerate(lista, 1):
+            notas[cid] = notas.get(cid, 0.0) + 1.0 / (RRF_K + pos)
+    return notas
+
+
+def buscar(consulta, modo="hibrida", n_patentes=5, trechos_por_patente=2, k_trechos=60):
+    """Patentes mais relevantes: [{pedido, titulo, score, trechos:[{secao, texto}]}]. Score maior = melhor."""
+    if modo not in MODOS:
+        raise ValueError(f"modo deve ser um de {MODOS}")
+    pal = rank_palavras(consulta, k_trechos) if modo in ("palavras", "hibrida") else []
+    vet = rank_vetor(consulta, k_trechos) if modo in ("vetor", "hibrida") else []
+    if modo == "palavras":
+        notas = dict(pal)
+    elif modo == "vetor":
+        notas = dict(vet)
+    else:
+        notas = fundir([[c for c, _ in pal], [c for c, _ in vet]])
+    if not notas:
+        return []
+    ids = sorted(notas, key=notas.get, reverse=True)
+    info = {c["id"]: c for c in tabela("chunks", "id,pedido,cabecalho,texto", {"id": "in.(" + ",".join(map(str, ids)) + ")"})}
+    ts = termos(consulta)
+    por_patente = {}
+    for cid in ids:                                   # já em ordem: o 1º trecho de cada patente é o melhor dela
+        c = info.get(cid)
+        if c is None:
+            continue
+        p = por_patente.setdefault(c["pedido"], {"pedido": c["pedido"], "titulo": TITULOS.get(c["pedido"], ""),
+                                                 "score": notas[cid], "trechos": []})
+        if len(p["trechos"]) < trechos_por_patente:
+            p["trechos"].append({"secao": c["cabecalho"].split(" | ")[-1], "texto": marcar(c["texto"], ts)})
+    return sorted(por_patente.values(), key=lambda p: p["score"], reverse=True)[:n_patentes]
+
+
+def mostrar(resultados):
+    if not resultados:
+        print("Nada encontrado.")
+    for i, p in enumerate(resultados, 1):
+        print(f"{i}. {p['pedido']}  (nota {p['score']:.3f})\\n   {p['titulo']}")
+        for t in p["trechos"]:
+            print(f"   - [{t['secao']}] {t['texto']}")
+        print()
+'''
+
+
+# --------------------------------------------------------------------------- notebooks
+def md(texto):
+    return nbf.v4.new_markdown_cell(texto.strip("\n"))
+
+
+def code(texto):
+    return nbf.v4.new_code_cell(texto.strip("\n"))
+
+
+def salvar(nome, celulas):
+    nb = nbf.v4.new_notebook(cells=celulas)
+    nb.metadata["kernelspec"] = {"display_name": "Python 3", "language": "python", "name": "python3"}
+    nb.metadata["language_info"] = {"name": "python"}
+    nb.metadata["colab"] = {"provenance": []}
+    nbf.validate(nb)
+    (PASTA / nome).write_text(nbf.writes(nb), encoding="utf-8")
+    print("gerado:", PASTA / nome)
+
+
+def explorar():
+    return [
+        md("""
+# INOVA-RAG — Explorar os dados (somente leitura)
+
+Este notebook **só lê** o banco do projeto (Supabase). Você pode rodar tudo à vontade: ele não altera nada.
+
+**Antes de rodar (uma vez):** na barra da esquerda do Colab, clique no ícone da chave (🔑 *Secrets*) e crie dois segredos,
+ligando "Acesso ao notebook" em cada um:
+
+| Nome | O que colocar |
+|---|---|
+| `SUPABASE_URL` | o endereço do projeto, que o responsável pelo banco passa para o grupo |
+| `SUPABASE_ANON_KEY` | a chave pública de leitura (também passada pelo responsável) |
+
+Depois: menu **Ambiente de execução → Executar tudo**.
+"""),
+        code(SETUP),
+        md("## 1. O que tem no banco?\nUma linha por tabela. *Trechos* (chunks) são os pedaços de texto em que cada patente foi dividida; *vetores* são a representação numérica de cada trecho, usada na busca por significado."),
+        code('''
+import pandas as pd
+nomes = {"patentes": "patentes", "secoes": "seções (resumo, descritivo, reivindicações)", "reivindicacoes": "reivindicações",
+         "chunks": "trechos", "embeddings": "vetores", "falhas": "falhas (fila de revisão manual)"}
+pd.DataFrame({"tabela": nomes.values(), "linhas": [contar(t) for t in nomes]})
+'''),
+        md("## 2. As patentes"),
+        code('''
+patentes = pd.DataFrame(tabela("patentes", "pedido,titulo,data_deposito,titulares,ipc", ordem="pedido"))
+patentes
+'''),
+        md("## 3. Olhar uma patente por dentro\nTroque o número do pedido abaixo por qualquer um da tabela acima e rode a célula."),
+        code('''
+PEDIDO = patentes["pedido"].iloc[0]
+
+p = patentes[patentes["pedido"] == PEDIDO].iloc[0]
+print(p["titulo"], "\\n", "Titulares:", p["titulares"], "\\n", "Depósito:", p["data_deposito"], "| IPC:", p["ipc"])
+
+resumo = tabela("secoes", "texto", {"pedido": f"eq.{PEDIDO}", "tipo": "eq.resumo"})
+print("\\nRESUMO\\n", resumo[0]["texto"][:1200] if resumo else "(sem resumo)")
+
+reiv = pd.DataFrame(tabela("reivindicacoes", "numero,independente,texto", {"pedido": f"eq.{PEDIDO}"}, ordem="numero"))
+print(f"\\n{len(reiv)} reivindicações, {int(reiv['independente'].sum())} independentes. As independentes:")
+for _, r in reiv[reiv["independente"]].iterrows():
+    print(f"  {r['numero']}. {' '.join(r['texto'].split())[:300]}")
+'''),
+        md("## 4. Como ficaram os trechos"),
+        code('''
+chunks = pd.DataFrame(tabela("chunks", "id,pedido,secao,n_palavras,parametros", ordem="id"))
+print("Parâmetros de divisão usados:", chunks["parametros"].unique())
+chunks.groupby("secao")["n_palavras"].describe()[["count", "mean", "min", "50%", "max"]].round(0)
+'''),
+        code('''
+import matplotlib.pyplot as plt
+fig, ax = plt.subplots(1, 2, figsize=(11, 3.5))
+chunks["secao"].value_counts().plot.barh(ax=ax[0], title="Trechos por seção")
+chunks.loc[chunks["secao"] == "descritivo", "n_palavras"].plot.hist(ax=ax[1], bins=15, title="Palavras por trecho (descritivo)")
+plt.tight_layout(); plt.show()
+'''),
+        md("## 5. Falhas registradas\nPatentes em que alguma etapa não conseguiu extrair algo (vão para revisão manual). Vazio é bom sinal."),
+        code('''
+pd.DataFrame(tabela("falhas", "pedido,etapa,erro,data", ordem="id"))
+'''),
+    ]
+
+
+def buscar():
+    return [
+        md("""
+# INOVA-RAG — Buscar patentes (somente leitura)
+
+Escreva uma pergunta em português e veja quais patentes aparecem. Três modos:
+
+- **palavras**: acha as palavras da pergunta (ignora acento, aceita plural: "sensores" acha "sensor"). Não entende sinônimos.
+- **vetor**: busca por *significado*. "trem que flutua" encontra "levitação magnética".
+- **hibrida**: junta as duas listas (RRF). É o padrão.
+
+Lembrete: isto é busca de **descoberta** (top-k). Não serve para "quantas patentes têm X?" nem para listas completas.
+
+**Antes de rodar (uma vez):** crie os Secrets `SUPABASE_URL` e `SUPABASE_ANON_KEY` (ícone 🔑 à esquerda, com "Acesso ao notebook" ligado).
+Opcional, mas mais rápido: **Ambiente de execução → Alterar tipo → GPU T4**. Sem GPU também funciona (só carrega mais devagar).
+"""),
+        code(SETUP),
+        md("## 1. Carregar o modelo que transforma a pergunta em vetor (BGE-M3)\nBaixa ~2 GB na primeira vez (1–3 minutos). Precisa ser **o mesmo modelo** dos trechos do banco; por isso o nome está fixo."),
+        code('''
+!pip install -q sentence-transformers
+import torch
+from sentence_transformers import SentenceTransformer
+if torch.cuda.is_available():
+    modelo = SentenceTransformer("BAAI/bge-m3", device="cuda", model_kwargs={"torch_dtype": torch.float16})
+else:
+    modelo = SentenceTransformer("BAAI/bge-m3", device="cpu")
+print("Modelo pronto em:", modelo.device)
+'''),
+        md("## 2. Funções de busca\n(Mesma lógica de `src/buscar.py`, mas lendo do Supabase. Não precisa mexer aqui.)"),
+        code('''
+TITULOS = {p["pedido"]: p["titulo"] for p in tabela("patentes", "pedido,titulo")}
+print(len(TITULOS), "patentes no banco")
+''' + BUSCA),
+        md("## 3. Perguntar"),
+        code('''
+PERGUNTA = "tratamento de câncer de mama"
+MODO = "hibrida"        # "hibrida", "palavras" ou "vetor"
+
+mostrar(buscar(PERGUNTA, MODO))
+'''),
+        md("## 4. Comparar os três modos na mesma pergunta\nBom para entender onde cada um acerta: tente uma pergunta em linguagem de leigo, como *\"remédio para quem tem tumor\"*."),
+        code('''
+import pandas as pd
+PERGUNTA = "remédio para quem tem tumor"
+
+tabela_modos = {m: [f"{p['pedido']} — {p['titulo'][:45]}" for p in buscar(PERGUNTA, m)] for m in MODOS}
+pd.set_option("display.max_colwidth", 80)
+pd.DataFrame(tabela_modos, index=range(1, 6))
+'''),
+    ]
+
+
+def main():
+    salvar("1_explorar.ipynb", explorar())
+    salvar("2_buscar.ipynb", buscar())
+
+
+if __name__ == "__main__":
+    main()
