@@ -41,6 +41,9 @@ import s02_pdf_to_md as s02
 import s03_limpeza as s03
 import s04_secoes as s04
 import s05_chunks as s05
+import embeddings   # importa sklearn antes de torch (a ordem inversa derruba o Python neste ambiente)
+import s07_indices as s07
+import buscar
 import db
 
 pd.set_option("display.max_colwidth", 70)
@@ -79,7 +82,8 @@ c = lista.verificar_consistencia()
 funil = pd.DataFrame({
     "Etapa": ["Aguardando leitura (pdf_nao_lido)", "Registrados na lista", "PDFs guardados (pdf_lido)", "Com problema (pdf_erro)",
               "Convertidos para texto (etapa 2)", "Texto limpo (etapa 3, conversor padrão)",
-              "Seções separadas sem falha (etapa 4)", "Com trechos para busca (etapa 5)"],
+              "Seções separadas sem falha (etapa 4)", "Com trechos para busca (etapa 5)",
+              "No índice de palavras (etapa 7)", "Com vetores (etapa 7, bge-m3)"],
     "PDFs": [contar(lista.PASTA_NAO_LIDO), c["registrados"], c["guardados"], contar(lista.PASTA_ERRO),
              len({p for (_, p) in s02.ler_metricas()}),
              len({p for (c_, p) in s03.ler_metricas() if c_ == s03.CONVERSOR_PADRAO}),
@@ -87,7 +91,11 @@ funil = pd.DataFrame({
                  \"\"\"SELECT COUNT(*) FROM patentes p WHERE (SELECT COUNT(*) FROM secoes s WHERE s.pedido = p.pedido) = 3
                     AND NOT EXISTS (SELECT 1 FROM falhas f WHERE f.pedido = p.pedido AND f.etapa = 's04_secoes')\"\"\").fetchone()[0]
               if db.CAMINHO.exists() else 0),
-             (db.conectar().execute("SELECT COUNT(DISTINCT pedido) FROM chunks").fetchone()[0] if db.CAMINHO.exists() else 0)],
+             (db.conectar().execute("SELECT COUNT(DISTINCT pedido) FROM chunks").fetchone()[0] if db.CAMINHO.exists() else 0),
+             (db.conectar().execute("SELECT COUNT(DISTINCT c.pedido) FROM chunks c JOIN chunks_fts f ON f.rowid = c.id").fetchone()[0]
+              if db.CAMINHO.exists() and s07.indice_em_dia(db.conectar()) else 0),
+             (db.conectar().execute("SELECT COUNT(DISTINCT c.pedido) FROM chunks c JOIN embeddings e ON e.chunk_id = c.id "
+                                    "WHERE e.modelo = 'bge-m3'").fetchone()[0] if db.CAMINHO.exists() else 0)],
 })
 display(funil.style.hide(axis="index"))
 
@@ -388,7 +396,96 @@ for ordem, cab, txt, n in con.execute(
 """),
 
 md("""
-## 10. Log de erros
+## 10. Etapa 7 — Busca
+
+Dois índices sobre os mesmos trechos, e três modos de busca:
+
+- **palavras** (FTS5 do SQLite, ranking BM25): acha as palavras da pergunta, ignorando acentos. Boa para termos exatos
+  (`Inconel 718`, `Soxhlet`). Não entende sinônimos: `flutua` não acha `levitação`.
+- **vetor** (modelo BGE-M3, local, na GPU): compara o *significado*. Acha `comboio suspenso por magnetismo` → levitação magnética.
+- **híbrida** (padrão): junta as duas listas por RRF. É a mais equilibrada nos testes abaixo.
+
+Lembrete: é busca de **descoberta**. Mostrar as 5 primeiras não garante lista completa (perguntas de "quantas/todas" são fase 2).
+Limitação conhecida: titulares e inventores **não** estão nos trechos, então "patentes da Vale" ainda não funciona.
+"""),
+
+code("s07.main(['--vetores'])   # índice de palavras + vetores (só gera vetor de trecho novo ou alterado)"),
+
+md("### Faça uma pergunta"),
+
+code("""
+CONSULTA = "comboio suspenso no ar por magnetismo"   # <- escreva sua pergunta aqui
+MODO = "hibrida"                                      # "hibrida", "palavras" ou "vetor"
+res = buscar.buscar(con, CONSULTA, MODO, n_patentes=5)
+print(f'Pergunta: "{CONSULTA}"  [modo: {MODO}]\\n')
+for i, p in enumerate(res, 1):
+    print(f"{i}. {p['titulo']}  ({p['pedido']}, nota {p['score']:.3f})")
+    for t in p["trechos"]:
+        print(f"     · {t['secao']}: {t['texto'][:220]}")
+    print()
+if not res:
+    print("Nenhuma patente encontrada.")
+"""),
+
+md("""
+### Comparação dos três modos
+
+Três conjuntos pequenos, **todos escritos pelo assistente** (não por usuários reais):
+
+- `perguntas_rascunho.csv`: perguntas diretas, com palavras que costumam estar no texto;
+- `perguntas_parafrase.csv`: a mesma ideia dita com **outras palavras** (onde a busca por palavras deve falhar);
+- termos exatos: nomes de materiais, marcas, siglas e número de pedido (onde a busca por palavras deve ir bem).
+
+**Ressalva:** são só 10 patentes de assuntos distintos. Isto mostra o comportamento de cada modo, não é a avaliação final
+(etapa 9: perguntas reais e mais patentes, com assuntos parecidos competindo).
+"""),
+
+code("""
+def posicao(pergunta, esperado, modo):
+    ped = [r["pedido"] for r in buscar.buscar(con, pergunta, modo, n_patentes=10)]
+    return ped.index(esperado) + 1 if esperado in ped else None
+
+conjuntos = {
+    "diretas": pd.read_csv(RAIZ / "tests" / "perguntas_rascunho.csv")[["pergunta", "pedido_esperado"]],
+    "paráfrase": pd.read_csv(RAIZ / "tests" / "perguntas_parafrase.csv")[["pergunta", "pedido_esperado"]],
+    "termos exatos": pd.DataFrame([("Inconel 718", "BR1020230180752"), ("REMSTAR", "BR1020200248588"), ("MPPT", "BR1020240274890"),
+                                   ("Soxhlet", "BR1020230207480"), ("GC-MS", "BR1020230180752"), ("iodeto de propídeo", "BR1020230044891"),
+                                   ("VALE S.A.", "BR1020200130811"), ("BR 10 2022 015282-9", "BR1020220152829")],
+                                  columns=["pergunta", "pedido_esperado"]),
+}
+detalhe = []
+for nome_, tab in conjuntos.items():
+    for _, q in tab.iterrows():
+        detalhe.append({"conjunto": nome_, "pergunta": q["pergunta"],
+                        **{m: posicao(q["pergunta"], q["pedido_esperado"], m) for m in ("palavras", "vetor", "hibrida")}})
+detalhe = pd.DataFrame(detalhe)
+
+linhas_ = []
+for nome_, g in detalhe.groupby("conjunto", sort=False):
+    for m in ("palavras", "vetor", "hibrida"):
+        linhas_.append({"conjunto": nome_, "modo": m, "perguntas": len(g), "1º lugar": int((g[m] == 1).sum()),
+                        "top 3": int((g[m] <= 3).sum()), "MRR": round((1 / g[m]).fillna(0).mean(), 2)})
+comparacao = pd.DataFrame(linhas_)
+display(comparacao.pivot(index="modo", columns="conjunto", values="1º lugar")[list(conjuntos)].rename_axis(columns="acertos em 1º lugar"))
+"""),
+
+code("""
+# Gráfico: fração de perguntas com a patente certa em 1º lugar, por tipo de pergunta e modo.
+CORES_MODO = {"palavras": "#2f6f9f", "vetor": "#c26a2e", "hibrida": "#5a9e6f"}
+fr = comparacao.assign(fracao=comparacao["1º lugar"] / comparacao["perguntas"]).pivot(index="conjunto", columns="modo", values="fracao")
+ax = fr.loc[list(conjuntos), ["palavras", "vetor", "hibrida"]].plot.bar(rot=0, color=[CORES_MODO[m] for m in ("palavras", "vetor", "hibrida")], width=.75)
+ax.set_ylim(0, 1.05); ax.set_ylabel("Patente certa em 1º lugar"); ax.set_xlabel(""); ax.set_title("Acerto por tipo de pergunta e modo de busca")
+ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0%}")); ax.legend(title="modo"); plt.show()
+"""),
+
+code("""
+# Detalhe: posição da patente certa em cada modo ("None"/vazio = não apareceu entre as 10 primeiras).
+display(detalhe.style.hide(axis="index").format({m: lambda v: "—" if pd.isna(v) else f"{int(v)}" for m in ("palavras", "vetor", "hibrida")})
+        .map(lambda v: "background-color:#f3c9c4;color:#000" if pd.isna(v) or v > 3 else "", subset=["palavras", "vetor", "hibrida"]))
+"""),
+
+md("""
+## 11. Log de erros
 
 Histórico de tudo que foi para `data/pdf_erro/`, com todos os motivos de cada arquivo.
 """),
@@ -401,19 +498,29 @@ else:
 """),
 
 md("""
-## Próximas etapas
+## Andamento das etapas
 
-| Etapa | O que entra neste painel |
-|---|---|
-| 2. PDF → texto (falta) | (opcional) comparar também com `marker` |
-| 7. Índices | busca de teste (palavras e significado) sobre os trechos |
-| 8. Status (RPI) | situação de cada patente: pedido, concedida ou extinta |
-| 9. Verificação | funil completo, da lista até o vetor |
+*Quadro escrito à mão (não se atualiza sozinho): última revisão em 16/11/2026.*
+
+| Etapa | Situação | Observação |
+|---|---|---|
+| Registro de PDFs | Pronto | pastas `pdf_nao_lido` / `pdf_lido` / `pdf_erro`, lista com `sha256` |
+| 1. Metadados | **Parcial** | lista provisória já está no banco; falta a lista oficial da InovaUFRJ e os dados do INPI (concessão, link) |
+| 2. PDF → texto | Pronta | `docling` e `pymupdf4llm` comparados; `marker` não testado |
+| 3. Limpeza | Pronta | sem perder reivindicações nem palavras |
+| 4. Seções | Pronta | resumo, descritivo e reivindicações (118, com 20 independentes) |
+| 5. Trechos (chunks) | Pronta | 300 palavras / 50 de sobreposição são **hipóteses** a testar |
+| 6. Resumo simples (Gemini) | Não iniciada | depende da chave da API do grupo |
+| 7. Índices e busca | **Quase pronta** | palavras (FTS5) e vetor (BGE-M3) prontos; falta comparar com o embedding do Gemini |
+| 8. Status (RPI) | Não iniciada | depende de acesso ao boletim do INPI |
+| 9. Verificação e avaliação | **Só o plano** | `docs/avaliacao.md`; faltam `s09` e `avaliar_busca.py`; o funil acima já mostra a parte de dados |
+
+A avaliação de verdade precisa de **≥ 50 patentes** e de **perguntas reais** (InovaUFRJ ou grupo).
 """),
 ]
 
 nb.metadata["kernelspec"] = {"display_name": "Python 3", "language": "python", "name": "python3"}
-out = Path(r"C:\Users\enric\Desktop\Estudos\IA\Entrega\data\notebooks\painel_inova.ipynb")
+out = Path(__file__).resolve().parent / "painel_inova.ipynb"   # relativo a este arquivo: funciona no computador de qualquer pessoa
 out.parent.mkdir(exist_ok=True)
 nbf.write(nb, out)
 print("ok", out)
