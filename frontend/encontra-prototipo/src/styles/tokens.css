@@ -1,0 +1,79 @@
+:root {
+  /* Cores · color.* */
+  --color-bg-app: #F3F7FC;
+  --color-bg-surface: #FFFFFF;
+  --color-bg-sidebar: #EAF1FA;
+  --color-bg-subtle: #EEF3FA;
+  --color-text-primary: #14213D;
+  --color-text-secondary: #3F4D69;
+  --color-text-muted: #5A6782;
+  --color-text-inverse: #FFFFFF;
+  --color-border-default: #D3DDEB;
+  --color-border-strong: #7587A8;
+  --color-brand-primary: #1B45A6;
+  --color-brand-primary-hover: #12347F;
+  --color-brand-accent: #1A7346;
+  --color-focus-ring: #2453C9;
+  --color-feedback-success: #1A7346;
+  --color-feedback-warning: #8F5300;
+  --color-feedback-danger: #B3261E;
+  --color-feedback-info: #1B45A6;
+  --color-citation-bg: #E1EAFA;
+  --color-citation-text: #1B45A6;
+  --color-highlight-source: #FFE38A;
+  /* Status · color.status.* (fundo, texto, ícone) */
+  --color-status-depositado-bg: #EDF1F7;
+  --color-status-depositado-text: #3A4862;
+  --color-status-depositado-icon: #3A4862;
+  --color-status-publicado-bg: #E3EDFC;
+  --color-status-publicado-text: #1A4C9E;
+  --color-status-publicado-icon: #1A4C9E;
+  --color-status-em-exame-bg: #DCF2F3;
+  --color-status-em-exame-text: #0B6670;
+  --color-status-em-exame-icon: #0B6670;
+  --color-status-exigencia-bg: #FFF0D4;
+  --color-status-exigencia-text: #844600;
+  --color-status-exigencia-icon: #844600;
+  --color-status-concedida-bg: #DDF2E5;
+  --color-status-concedida-text: #166638;
+  --color-status-concedida-icon: #166638;
+  --color-status-indeferida-bg: #FCE3E1;
+  --color-status-indeferida-text: #A3211A;
+  --color-status-indeferida-icon: #A3211A;
+  --color-status-arquivada-bg: #ECEEF2;
+  --color-status-arquivada-text: #4A5263;
+  --color-status-arquivada-icon: #4A5263;
+  --color-status-extinta-bg: #F6E3EC;
+  --color-status-extinta-text: #8A1D4E;
+  --color-status-extinta-icon: #8A1D4E;
+  /* Tipografia · font.* e text.* */
+  --font-display: 'Nunito Sans', system-ui, sans-serif;
+  --font-body: 'Nunito Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --text-xs-size: 12px; --text-xs-line: 16px; --text-xs-weight: 600;
+  --text-sm-size: 14px; --text-sm-line: 20px; --text-sm-weight: 400;
+  --text-base-size: 16px; --text-base-line: 26px; --text-base-weight: 400;
+  --text-lg-size: 18px; --text-lg-line: 28px; --text-lg-weight: 600;
+  --text-xl-size: 22px; --text-xl-line: 30px; --text-xl-weight: 700;
+  --text-2xl-size: 28px; --text-2xl-line: 36px; --text-2xl-weight: 700;
+  --text-3xl-size: 40px; --text-3xl-line: 48px; --text-3xl-weight: 800;
+  /* Espaço · space.1–12 (base 4 px) */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-7: 28px; --space-8: 32px;
+  --space-9: 36px; --space-10: 40px; --space-11: 44px; --space-12: 48px;
+  /* Raios, sombras, larguras */
+  --radius-sm: 6px; --radius-md: 8px; --radius-lg: 12px; --radius-full:
+9999px;
+  --shadow-sm: 0 1px 2px rgba(20, 33, 61, .08);
+  --shadow-md: 0 4px 12px rgba(20, 33, 61, .10);
+  --shadow-lg: 0 16px 40px rgba(20, 33, 61, .16);
+  --width-sidebar: 280px; --width-chat: 760px; --width-panel: 480px;
+}
+/* Foco visível em todo elemento interativo */
+:focus-visible {
+   outline: 2px solid var(--color-focus-ring);
+   outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

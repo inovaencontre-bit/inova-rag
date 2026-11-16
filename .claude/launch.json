@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "encontra-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "frontend/encontra-prototipo", "run", "dev"],
+      "port": 5173
+    }
+  ]
+}

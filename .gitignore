@@ -1,0 +1,22 @@
+# Dependências e builds
+node_modules/
+dist/
+__pycache__/
+*.pyc
+
+# Dados do pipeline (PDFs, Markdown, banco) — não versionar
+/data/
+/db/
+/logs/
+
+# Segredos e configuração local
+.env
+.env.*
+*.key
+.claude/settings.local.json
+**/.claude/settings.local.json
+
+# Sistema
+.DS_Store
+Thumbs.db
+*.zip

@@ -1,0 +1,40 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Cores de ilustração (p. 3 do design system): fora dos tokens de interface,
+   usadas só no logo e nos desenhos de nós e linhas. */
+:root {
+  --illus-green: #2FA866;
+  --illus-blue-light: #4A8EF0;
+  --illus-yellow: #F9C21B;
+}
+
+/* Etapa atual do RetrievalSteps. Desligado por prefers-reduced-motion (tokens.css). */
+@keyframes node-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 var(--color-citation-bg); }
+  50% { box-shadow: 0 0 0 4px var(--color-citation-bg); }
+}
+.animate-node-pulse { animation: node-pulse 1.2s ease-in-out infinite; }
+
+/* Skeleton: brilho suave da esquerda para a direita, 1,5 s. */
+@keyframes skeleton-shine {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, var(--color-bg-subtle) 25%, var(--color-bg-sidebar) 50%, var(--color-bg-subtle) 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shine 1.5s ease-in-out infinite;
+}
+
+/* Fundo do modal: text.primary (#14213D) a 50%, o mesmo tom das sombras dos tokens. */
+dialog::backdrop { background: rgba(20, 33, 61, 0.5); }
+dialog { margin: auto; }
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    @apply bg-bg-app font-body text-base text-text-primary antialiased;
+  }
+}

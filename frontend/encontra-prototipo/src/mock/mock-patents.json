@@ -1,0 +1,200 @@
+{
+  "_aviso": "Dados FICTÍCIOS para o protótipo. Selo 'Exemplo ilustrativo · patentes fictícias' deve aparecer na interface.",
+  "patents": [
+    {
+      "number": "BR 10 2019 990341-7",
+      "title": "Processo de produção de biodiesel a partir de óleo residual de fritura",
+      "status": "concedida",
+      "laySummary": "Transforma óleo de cozinha usado em biodiesel, com catalisador reaproveitável.",
+      "plainSummary": "Esta invenção transforma óleo de cozinha usado em biodiesel. O processo usa um catalisador que pode ser recuperado e usado de novo, o que reduz custo e resíduo. Pode interessar a cooperativas de reciclagem e pequenas usinas.",
+      "technicalSummary": "Processo de produção de biodiesel por transesterificação metílica de óleo residual de fritura, em presença de catalisador heterogêneo à base de óxido de cálcio suportado, recuperável por filtração e reutilizável em ciclos sucessivos.",
+      "claims": [
+        "Processo de produção de biodiesel caracterizado por utilizar óleo residual de fritura como matéria-prima, submetido a transesterificação metílica na presença de um catalisador heterogêneo recuperável.",
+        "Processo de acordo com a reivindicação 1, caracterizado pelo catalisador ser óxido de cálcio suportado em alumina.",
+        "Processo de acordo com a reivindicação 1, caracterizado pela recuperação do catalisador por filtração simples."
+      ],
+      "holder": "Universidade Federal do Rio de Janeiro",
+      "inventors": ["Marina A. Teixeira", "Paulo H. Duarte", "Luísa C. Ferreira"],
+      "ipc": ["C10L 1/02"],
+      "filedAt": "2019-07-15",
+      "publishedAt": "2021-01-21",
+      "grantedAt": "2024-03-12",
+      "history": [
+        { "date": "2024-03-12", "rpi": 2774, "code": "16.1", "description": "Concessão da patente" },
+        { "date": "2023-11-07", "rpi": 2757, "code": "9.1", "description": "Deferimento" },
+        { "date": "2023-04-18", "rpi": 2728, "code": "6.1", "description": "Exigência técnica" },
+        { "date": "2021-01-21", "rpi": 2611, "code": "3.1", "description": "Publicação do pedido" },
+        { "date": "2019-07-15", "description": "Depósito" }
+      ],
+      "excerpt": {
+        "section": "Reivindicação 1",
+        "text": "Processo de produção de biodiesel caracterizado por utilizar óleo residual de fritura como matéria-prima, submetido a transesterificação metílica na presença de um catalisador heterogêneo recuperável...",
+        "highlight": "óleo residual de fritura como matéria-prima"
+      },
+      "inpiUrl": "https://busca.inpi.gov.br/"
+    },
+    {
+      "number": "BR 10 2020 990587-2",
+      "title": "Método de obtenção de etanol a partir do bagaço de cana-de-açúcar",
+      "status": "em-exame",
+      "laySummary": "Produz etanol a partir de resíduo da indústria de açúcar.",
+      "plainSummary": "Este método aproveita o bagaço que sobra das usinas de açúcar para fazer etanol. Primeiro amolece o bagaço com água quente sob pressão e depois usa enzimas para liberar os açúcares que viram combustível.",
+      "technicalSummary": "Método de obtenção de etanol de segunda geração a partir de bagaço de cana-de-açúcar, compreendendo pré-tratamento hidrotérmico, hidrólise enzimática da fração celulósica e fermentação alcoólica do hidrolisado.",
+      "claims": [
+        "Método de obtenção de etanol a partir do bagaço de cana-de-açúcar, caracterizado por compreender pré-tratamento hidrotérmico seguido de hidrólise enzimática.",
+        "Método de acordo com a reivindicação 1, caracterizado pelo pré-tratamento ocorrer entre 180 °C e 200 °C."
+      ],
+      "holder": "Universidade Federal do Rio de Janeiro",
+      "inventors": ["Rafael M. Andrade", "Clara S. Nogueira"],
+      "ipc": ["C12P 7/10"],
+      "filedAt": "2020-03-02",
+      "publishedAt": "2021-09-14",
+      "history": [
+        { "date": "2025-05-20", "rpi": 2837, "code": "6.21", "description": "Início do exame técnico" },
+        { "date": "2021-09-14", "rpi": 2645, "code": "3.1", "description": "Publicação do pedido" },
+        { "date": "2020-03-02", "description": "Depósito" }
+      ],
+      "excerpt": {
+        "section": "Resumo",
+        "text": "A presente invenção refere-se a um método de obtenção de etanol a partir do bagaço de cana-de-açúcar, compreendendo pré-tratamento hidrotérmico e hidrólise enzimática...",
+        "highlight": "método de obtenção de etanol a partir do bagaço"
+      },
+      "inpiUrl": "https://busca.inpi.gov.br/"
+    },
+    {
+      "number": "BR 10 2017 990233-0",
+      "title": "Catalisador heterogêneo para transesterificação de óleos vegetais",
+      "status": "concedida",
+      "laySummary": "Acelera a fabricação de biodiesel e pode ser reutilizado várias vezes.",
+      "plainSummary": "É um catalisador sólido que acelera a fabricação de biodiesel a partir de óleos vegetais. Como é sólido, pode ser separado no fim do processo e usado de novo pelo menos cinco vezes.",
+      "technicalSummary": "Catalisador heterogêneo à base de óxido de cálcio suportado, para transesterificação de óleos vegetais, recuperável por filtração e reutilizável em ao menos cinco ciclos sem perda significativa de atividade.",
+      "claims": [
+        "Catalisador heterogêneo para transesterificação de óleos vegetais, caracterizado por compreender óxido de cálcio suportado em matriz porosa."
+      ],
+      "holder": "Universidade Federal do Rio de Janeiro",
+      "inventors": ["Helena B. Marques", "Tiago L. Barbosa"],
+      "ipc": ["B01J 23/02"],
+      "filedAt": "2017-05-09",
+      "publishedAt": "2018-11-06",
+      "grantedAt": "2022-08-23",
+      "history": [
+        { "date": "2022-08-23", "rpi": 2695, "code": "16.1", "description": "Concessão da patente" },
+        { "date": "2022-04-12", "rpi": 2676, "code": "9.1", "description": "Deferimento" },
+        { "date": "2018-11-06", "rpi": 2496, "code": "3.1", "description": "Publicação do pedido" },
+        { "date": "2017-05-09", "description": "Depósito" }
+      ],
+      "excerpt": {
+        "section": "Relatório descritivo",
+        "text": "...o catalisador à base de óxido de cálcio suportado pode ser recuperado por filtração simples e reutilizado em ao menos cinco ciclos de transesterificação sem perda significativa de atividade.",
+        "highlight": "pode ser recuperado por filtração simples e reutilizado em ao menos cinco ciclos"
+      },
+      "inpiUrl": "https://busca.inpi.gov.br/"
+    },
+    {
+      "number": "BR 10 2022 990418-5",
+      "title": "Curativo bioativo com nanopartículas de prata para feridas crônicas",
+      "status": "exigencia",
+      "laySummary": "Curativo que libera prata aos poucos para ajudar feridas difíceis a cicatrizar.",
+      "plainSummary": "Um curativo que solta pequenas quantidades de prata ao longo dos dias, combatendo bactérias em feridas que demoram a fechar, como as de pé diabético.",
+      "technicalSummary": "Curativo bioativo compreendendo matriz de alginato com nanopartículas de prata estabilizadas, com liberação controlada de íons Ag+ para tratamento de feridas crônicas.",
+      "claims": [
+        "Curativo bioativo caracterizado por compreender matriz de alginato contendo nanopartículas de prata estabilizadas."
+      ],
+      "holder": "Universidade Federal do Rio de Janeiro",
+      "inventors": ["Beatriz F. Lopes", "André C. Pires"],
+      "ipc": ["A61L 15/44"],
+      "filedAt": "2022-02-14",
+      "publishedAt": "2023-08-15",
+      "history": [
+        { "date": "2026-10-06", "rpi": 2908, "code": "6.1", "description": "Exigência técnica" },
+        { "date": "2023-08-15", "rpi": 2745, "code": "3.1", "description": "Publicação do pedido" },
+        { "date": "2022-02-14", "description": "Depósito" }
+      ],
+      "excerpt": {
+        "section": "Despacho 6.1",
+        "text": "Exigência técnica: o depositante deve apresentar novo quadro reivindicatório, delimitando a concentração de nanopartículas de prata na matriz.",
+        "highlight": "apresentar novo quadro reivindicatório"
+      },
+      "inpiUrl": "https://busca.inpi.gov.br/"
+    },
+    {
+      "number": "BR 10 2021 990276-8",
+      "title": "Sensor eletroquímico para detecção de glicose na saliva",
+      "status": "exigencia",
+      "laySummary": "Mede a glicose pela saliva, sem picada no dedo.",
+      "plainSummary": "Um sensor pequeno que mede o açúcar no sangue a partir da saliva, o que pode evitar a picada no dedo de quem tem diabetes.",
+      "technicalSummary": "Sensor eletroquímico com eletrodo modificado por glicose oxidase imobilizada em nanotubos de carbono, para quantificação de glicose em saliva.",
+      "claims": [],
+      "holder": "Universidade Federal do Rio de Janeiro",
+      "inventors": ["Lucas R. Siqueira", "Fernanda T. Moura"],
+      "ipc": ["G01N 27/327"],
+      "filedAt": "2021-06-01",
+      "publishedAt": "2022-12-13",
+      "history": [
+        { "date": "2026-10-13", "rpi": 2909, "code": "6.1", "description": "Exigência técnica" },
+        { "date": "2022-12-13", "rpi": 2710, "code": "3.1", "description": "Publicação do pedido" },
+        { "date": "2021-06-01", "description": "Depósito" }
+      ],
+      "excerpt": {
+        "section": "Despacho 6.1",
+        "text": "Exigência técnica: apresentar dados de ensaio que comprovem a seletividade do sensor frente a interferentes presentes na saliva.",
+        "highlight": "comprovem a seletividade do sensor"
+      },
+      "inpiUrl": "https://busca.inpi.gov.br/"
+    },
+    {
+      "number": "BR 10 2023 990154-1",
+      "title": "Membrana polimérica para dessalinização de água salobra",
+      "status": "exigencia",
+      "laySummary": "Filtro que tira o sal da água de poços do semiárido.",
+      "plainSummary": "Uma membrana que filtra o sal da água salobra de poços, pensada para comunidades do semiárido com pouca energia disponível.",
+      "technicalSummary": "Membrana polimérica de poliamida com camada seletiva modificada por óxido de grafeno, para osmose reversa de baixa pressão aplicada a águas salobras.",
+      "claims": [
+        "Membrana polimérica caracterizada por compreender camada seletiva de poliamida modificada com óxido de grafeno."
+      ],
+      "holder": "Universidade Federal do Rio de Janeiro",
+      "inventors": ["Gustavo P. Leal", "Renata O. Campos"],
+      "ipc": ["B01D 69/12"],
+      "filedAt": "2023-03-22",
+      "publishedAt": "2024-09-24",
+      "history": [
+        { "date": "2026-10-20", "rpi": 2910, "code": "6.1", "description": "Exigência técnica" },
+        { "date": "2024-09-24", "rpi": 2802, "code": "3.1", "description": "Publicação do pedido" },
+        { "date": "2023-03-22", "description": "Depósito" }
+      ],
+      "excerpt": {
+        "section": "Despacho 6.1",
+        "text": "Exigência técnica: esclarecer no relatório descritivo o método de incorporação do óxido de grafeno à camada seletiva.",
+        "highlight": "esclarecer no relatório descritivo"
+      },
+      "inpiUrl": "https://busca.inpi.gov.br/"
+    },
+    {
+      "number": "BR 10 2020 990832-6",
+      "title": "Bioinsumo à base de fungos para controle de pragas na soja",
+      "status": "exigencia",
+      "laySummary": "Fungo que combate pragas da soja no lugar de inseticida químico.",
+      "plainSummary": "Um produto feito com fungos que atacam pragas da soja, como a lagarta, e pode substituir parte do inseticida químico na lavoura.",
+      "technicalSummary": "Composição bioinseticida compreendendo conídios de Beauveria bassiana em formulação oleosa, para controle de lepidópteros-praga na cultura da soja.",
+      "claims": [
+        "Composição bioinseticida caracterizada por compreender conídios de Beauveria bassiana em formulação oleosa."
+      ],
+      "holder": "Universidade Federal do Rio de Janeiro",
+      "inventors": ["Patrícia E. Gomes", "João V. Rezende"],
+      "ipc": ["A01N 63/30"],
+      "filedAt": "2020-09-30",
+      "publishedAt": "2022-04-05",
+      "history": [
+        { "date": "2026-10-27", "rpi": 2911, "code": "6.1", "description": "Exigência técnica" },
+        { "date": "2022-04-05", "rpi": 2673, "code": "3.1", "description": "Publicação do pedido" },
+        { "date": "2020-09-30", "description": "Depósito" }
+      ],
+      "excerpt": {
+        "section": "Despacho 6.1",
+        "text": "Exigência técnica: adequar o título ao objeto reivindicado e indicar o depósito da cepa em instituição autorizada.",
+        "highlight": "indicar o depósito da cepa"
+      },
+      "inpiUrl": "https://busca.inpi.gov.br/"
+    }
+  ]
+}

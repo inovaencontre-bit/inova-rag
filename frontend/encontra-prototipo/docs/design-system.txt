@@ -1,0 +1,904 @@
+RODADA D · ECOSSISTEMA
+
+                                                                                     CONCEITO · 2021
+
+Três nomes para o ponto de                                                           Em 2021, a Agência UFRJ de Inovação passou a liderar a política de inovação
+
+encontro                                                                             da universidade, com a tarefa de conectar e integrar todo o ecossistema. O
+                                                                                     Encontra nasce desse momento: é o lugar onde a pesquisa protegida da UFRJ
+                                                                                     encontra quem pode transformá-la em produto, serviço e bem-estar social.
+                                                                                     Para a equipe da InovaUFRJ, cada pergunta vira um ponto de encontro entre
+             Encontra                  Escolhido
+                                                                                     uma necessidade e uma patente, com a fonte oficial sempre à vista. A
+             Junta o verbo e o substantivo: encontrar a patente certa e o
+             encontro entre universidade, indústria e sociedade. Soa como            identidade é mais leve e aberta que a da agência: o azul royal e o verde
+             ação, cabe na frase da equipe ("pergunta no Encontra") e serve ao       conversam como dupla, os fundos respiram em um azul quase branco e o
+             modo externo sem mudar.                                                 amarelo aparece só onde as coisas se encontram.
+
+
+
+  Ponte                                                                           MINI MOODBOARD
+
+  Literal e fácil de lembrar: liga a pesquisa a quem pode usá-la. Já é comum em
+  programas públicos, o que enfraquece a marca.
+
+
+
+
+  Liga
+                                                                                                                                                               Aa
+  Ligação entre partes e, na química, a mistura que fica mais forte que cada                                                                                   Nunito Sans
+                                                                                                                                                               BR 10 2019 990341-
+  material. Curto, mas ambíguo (liga esportiva).                                                                                                               7
+                                                                                   Fotos com camada azul, como no site da agência   Nós e linhas
+
+
+
+PERSONALIDADE
+                                                                                                                                     A mais madura para licenciamento é a de
+ Aberto       Conectado          Claro        Confiável        Público
+                                                                                                                                     biodiesel a partir de óleo de cozinha usado
+                                                                                                                                      1
+
+                                                                                                                                          Concedida   C10L 1/02
+                                                                                   #1B45A6
+Logo do                  Três nós (universidade, indústria, sociedade) que se ligam a um ponto amarelo: o encontro. Quadrados com cantos suaves conversam com os pixels da InovaUFRJ
+                         sem repetir a escada.
+Encontra
+
+ VERSÃO PRINCIPAL                                                                                            SÍMBOLO E FAVICON                            MONOCROMÁTICA
+
+
+
+                                                                                                                                                                     encontra
+
+                                encontra
+                                patentes da UFRJ
+                                                                                                                                                          FUNDO ESCURO
+
+
+                                                                                                                         32 px   16 px
+                                                                                                                                                                     encontra
+
+
+ LOCKUP COM ASSINATURA                                                                     ÁREA DE PROTEÇÃO E TAMANHO MÍNIMO
+
+
+
+
+                encontra                     por
+                                                                                                        x
+                                                                                                                                                   Símbolo: 16 px (versão favicon com
+                                                                                                                                                   traço mais grosso)
+                                           O logo InovaUFRJ é o arquivo oficial, sem
+                                           alteração. Em fundo escuro ele fica sobre                                                                              Logo: 120 px de
+                                           uma placa branca, nunca recolorido. Na
+                                                                                                                                                  encontra        largura
+     encontra por                          interface aparece só no rodapé da sidebar e
+                                           no login, como "por InovaUFRJ" ou "Uma                                                              Lockup com assinatura: 240 px de largura,
+                                           iniciativa InovaUFRJ".                                                                              para o logo InovaUFRJ ficar com no mínimo
+                                                                                             x = lado de um nó (11/40 da altura do símbolo).   24 px de altura.
+                                                                                                       Nada entra nessa margem.
+Fundamentos Valores da rodada D. Os nomes dos tokens são os mesmos nas 5 rodadas.
+
+Paleta
+
+
+
+  color.bg.app                   color.bg.surface                    color.bg.sidebar                   color.bg.subtle                    color.text.primary              color.text.secondary           color.text.muted
+  #F3F7FC                        #FFFFFF                             #EAF1FA                            #EEF3FA                            #14213D                         #3F4D69                        #5A6782
+  Fundo da aplicação             Cartões, painéis, campo             Sidebar                            Cabeçalho de tabela, hover         Texto principal                 Texto de apoio                 Metadados, aviso
+
+
+
+
+  color.text.inverse             color.border.default                color.border.strong                color.brand.primary                color.brand.primary-            color.brand.accent             color.focus.ring
+  #FFFFFF                        #D3DDEB                             #7587A8                            #1B45A6                            hover                           #1A7346                        #2453C9
+  Texto sobre azul/verde         Divisórias (decorativo)             Bordas de controles                Ação primária, links               #12347F                         Verde: linguagem simples       Anel de foco 2 px + 2 px
+                                                                                                                                           Hover e pressionado
+
+
+
+
+  color.feedback.success         color.feedback.warning              color.feedback.danger              color.feedback.info                color.citation.bg               color.citation.text            color.highlight.source
+  #1A7346                        #8F5300                             #B3261E                            #1B45A6                            #E1EAFA                         #1B45A6                        #FFE38A
+  Sucesso                        Atenção, prazos                     Erro, excluir                      Informação                         Fundo do marcador [n]           Número do marcador             Trecho usado na resposta
+
+
+Cores de ilustração, fora dos tokens de interface: verde #2FA866, azul-claro #4A8EF0 e amarelo #F9C21B. Aparecem só no logo e nos desenhos de nós e linhas. Na interface, o amarelo entra apenas como destaque do trecho
+citado , nunca como texto.
+
+
+
+
+Contraste das combinações usadas                                                                                                Cores de status
+
+  Texto / componente                               Fundo                                       Razão         WCAG                                                  color.status.depositado · fundo #EDF1F7 ·
+                                                                                                                                          Depositado                                                                            8,11
+                                                                                                                                                                   texto e ícone #3A4862
+   Aa   text.primary                               bg.surface                                  15,97         AAA
+
+                                                                                                                                                                   color.status.publicado · fundo #E3EDFC ·
+   Aa   text.primary                               bg.app                                      14,85         AAA                          Publicado                                                                             6,92
+                                                                                                                                                                   texto e ícone #1A4C9E
+
+   Aa   text.primary                               bg.sidebar                                  14,04         AAA
+                                                                                                                                                                   color.status.em-exame · fundo #DCF2F3 ·
+                                                                                                                                          Em exame                                                                              5,73
+   Aa   text.primary                               bg.subtle                                   14,33         AAA                                                   texto e ícone #0B6670
+
+
+   Aa   text.primary                               highlight.source                            12,63         AAA                                                   color.status.exigencia · fundo #FFF0D4 ·
+                                                                                                                                          Exigência                                                                             6,53
+                                                                                                                                                                   texto e ícone #844600
+   Aa   text.secondary                             bg.surface                                  8,48          AAA
+                                                                                                                                                                   color.status.concedida · fundo #DDF2E5 ·
+   Aa   text.secondary                             bg.app                                      7,88          AAA                          Concedida                                                                             5,99
+                                                                                                                                                                   texto e ícone #166638
+
+   Aa   text.secondary                             bg.sidebar                                  7,45          AAA
+                                                                                                                                                                   color.status.indeferida · fundo #FCE3E1 ·
+                                                                                                                                          Indeferida                                                                            6,17
+                                                                                                                                                                   texto e ícone #A3211A
+   Aa   text.muted                                 bg.surface                                  5,68          AA
+
+   Aa   text.muted                                 bg.app                                      5,28          AA                                                    color.status.arquivada · fundo #ECEEF2 ·
+                                                                                                                                          Arquivada                                                                             6,75
+                                                                                                                                                                   texto e ícone #4A5263
+   Aa   text.muted                                 bg.sidebar                                  4,99          AA
+                                                                                                                                                                   color.status.extinta · fundo #F6E3EC · texto
+                                                                                                                                          Extinta                                                                               7,23
+   Aa   text.inverse                               brand.primary                               8,58          AAA                                                   e ícone #8A1D4E
+
+   Aa   text.inverse                               brand.primary-hover                         11,52         AAA
+                                                                                                                                     Status sempre com ícone e texto. Ícone e texto usam a mesma cor, com contraste acima de 5,5:1
+
+        text.inverse                               brand.accent
+                                                                                                                                     sobre o próprio fundo.
+   Aa                                                                                          5,86          AA
+
+   Aa   brand.primary                              bg.surface                                  8,58          AAA
+
+   Aa   brand.primary                              bg.sidebar                                  7,54          AAA
+
+   Aa   brand.accent                               bg.surface                                  5,86          AA
+
+   Aa   citation.text                              citation.bg                                 7,09          AAA
+
+   Aa   feedback.warning                           bg.surface                                  6,17          AA
+
+   Aa   feedback.danger                            bg.surface                                  6,54          AA
+
+   Aa   border.strong (UI)                         bg.surface                                  3,63          AA 3:1
+
+   Aa   border.strong (UI)                         bg.sidebar                                  3,19          AA 3:1
+
+   Aa   focus.ring (UI)                            bg.app                                      6,19          AA 3:1
+
+
+
+
+Tipografia                                                                                                                              Espaçamento
+
+  font.display                              font.body                                      font.mono                                        space.1 ·                                       space.2 ·
+                                                                                                                                            4px                                             8px
+  Nunito Sans                               Nunito Sans                                    IBM Plex Mono
+                                                                                                                                            space.3 ·                                       space.4 ·
+  800 / 700 · títulos                       400 / 600 / 700 · interface e                  400 / 500 · nº do pedido, IPC, RPI               12px                                            16px
+                                            respostas                                                                                       space.5 ·                                       space.6 ·
+                                                                                                                                            20px                                            24px
+Componentes · ações, entrada e status Foco: anel de 2 px color.focus.ring com 2 px de folga, em todo elemento interativo. Alvos com no mínimo 32 px.
+
+
+   Button
+                            DEFAULT                                   HOVER                                      FOCUS                                  DISABLED                                    LOADING
+
+                                  Perguntar sobre esta                       Perguntar sobre esta                      Perguntar sobre esta                    Perguntar sobre esta
+   Primary                                                                                                                                                                                                    Abrindo conversa
+                                        patente                                    patente                                   patente                                 patente
+
+
+   Secondary                   Ver no INPI                               Ver no INPI                                Ver no INPI                              Ver no INPI                                      Abrindo
+
+
+   Ghost                            Ver ficha                                Ver ficha                                  Ver ficha                            Ver ficha                              Não se aplica
+
+
+
+   Icon                                                                         Copiar                                                                                                                        Confirmação (1,5 s)
+
+
+
+
+   Campo de pergunta com chips de filtro
+   DEFAULT · VAZIO                                                               FOCUS · COM FILTROS ATIVOS                                                     DISABLED · GERANDO RESPOSTA
+
+                                                                                 Filtrando por    Status: Exigência           Últimas 4 semanas
+      Pergunte sobre o portfólio de patentes…                                                                                                                      Aguarde a resposta para perguntar de novo
+
+          Status       Área (IPC)          Período                                    Quais desses são da área de saúde?                                             Status      Área (IPC)       Período                         Parar
+
+                                                                                         Status        Área (IPC)             Período
+   As respostas são geradas por IA a partir das patentes. Confira sempre a                                                                                      Única ação disponível enquanto gera: parar.
+   fonte.
+                                                                                 Enter envia · Shift + Enter quebra a linha
+
+
+
+
+   Chip / Tag                                                                                                                 StatusBadge · 8 variantes
+
+   Filtro                           Default      Hover        Focus           Ativo      Disabled                                   Depositado                 Publicado                     Em exame                   Exigência
+
+
+   Filtro ativo removível           Área: C10L                                                                                      Concedida                  Indeferida                    Arquivada                  Extinta
+
+
+                                                                                                                                    Depositado                Publicado                   Em exame                     Exigência
+   Continuação                          Compare as três patentes
+                                                                                                                                    Concedida                 Indeferida                  Arquivada                    Extinta
+   Fonte                            1   BR 10 2019 990341-7
+                                                                                                                              Tamanhos md (28 px, cartões e ficha) e sm (22 px, tabelas). Não é interativo. Em leitores de tela:
+
+   Tag IPC (informativa)            IPC C10L 1/02                                                                             "Status: Concedida".
+
+
+                                                                                                                              Marcador de citação + tooltip
+
+                                                                                                                                                                  BR 10 2019 990341-7
+                                                                                                                                                                  Reivindicação 1
+                                                                                                                                                                  Clique para ver o trecho
+                                                                                                                              concedida em 2024         concedida em 2024            concedida em 2024            concedida em 2024
+                                                                                                                                1                        1                            1                            1
+
+                                                                                                                              DEFAULT                   HOVER + TOOLTIP              FOCUS                        ABERTO NO PAINEL
+
+                                                                                                                              Alvo visual 22 px com área de toque ampliada para 32 px (padding invisível). O amarelo do estado
+                                                                                                                              "aberto" é o mesmo destaque do trecho no painel: liga a frase à fonte.
+Componentes de domínio                                          Exemplo ilustrativo – patentes fictícias
+
+
+
+
+PatentCard
+DEFAULT                                                                                                            HOVER
+
+
+    1     Processo de produção de biodiesel a partir de óleo residual                          Concedida                2   Método de obtenção de etanol a partir do bagaço de cana-                             Em exame
+          de fritura                                                                                                        de-açúcar
+          Transforma óleo de cozinha usado em biodiesel com um catalisador reaproveitável.                                  Produz etanol a partir de resíduo da indústria de açúcar.
+
+          BR 10 2019 990341-7        IPC C10L 1/02                        Ver ficha      Ver no INPI                        BR 10 2020 990587-2         IPC C12P 7/10                        Ver ficha      Ver no INPI
+
+
+
+FOCUS NO BOTÃO · SELECIONADO (FICHA ABERTA)                                                                        LOADING
+
+
+    3     Catalisador heterogêneo para transesterificação de óleos                             Concedida
+          vegetais
+          Acelera a fabricação de biodiesel e pode ser reutilizado várias vezes.
+
+          BR 10 2017 990233-0        IPC B01J 23/02                       Ver ficha      Ver no INPI
+
+
+
+
+Item do SourcesPanel                                                                                               StatusTimeline
+
+     1    BR 10 2019 990341-7       Reivindicação 1                                             Selecionado                   STATUS ATUAL          Concedida
+
+   Processo de produção de biodiesel a partir de óleo residual de fritura                                                     16.1 · Concessão da patente
+                                                                                                                              12/03/2024 · RPI 2774
+     " Processo de produção de biodiesel caracterizado por utilizar óleo residual de fritura como
+     matéria-prima , submetido a transesterificação metílica na presença de um catalisador                                    9.1 · Deferimento
+     heterogêneo recuperável…"                                                                                                07/11/2023 · RPI 2757
+
+                                                                                                                              6.1 · Exigência técnica
+   Abrir documento no INPI
+                                                                                                                              18/04/2023 · RPI 2728
+
+                                                                                                                              3.1 · Publicação do pedido
+    2     BR 10 2020 990587-2       Resumo                                                            Hover
+                                                                                                                              21/01/2021 · RPI 2611
+   Método de obtenção de etanol a partir do bagaço de cana-de-açúcar
+                                                                                                                              Depósito
+     "A presente invenção refere-se a um método de obtenção de etanol a partir do bagaço de                                   15/07/2019 · pedido BR 10 2019 990341-7
+     cana-de-açúcar , compreendendo pré-tratamento hidrotérmico e hidrólise enzimática…"
+
+
+                                                                                                                   Mais recente primeiro. Os marcadores são os nós do motivo gráfico; só o status atual ganha cor e etiqueta
+A parte usada na resposta fica em <mark> (color.highlight.source). Seção de origem em etiqueta: Reivindicação      "Status atual".
+em verde (é o que protege), Resumo e Relatório descritivo em neutro.
+
+
+
+Tabs                                                                         Table · densa
+
+                                                                                                                                                                                           Prazo de
+           Resumo                                Histórico de                  Nº do pedido                   Título                                             RPI      Data                                  Status
+                           Reivindicações                                                                                                                                                  resposta
+           técnico                                  status
+
+                                                                                                              Curativo bioativo com nanopartículas de
+                                                                               BR 10 2022 990418-5                                                               2908     06/10/2026       04/01/2027               Exigência
+        Reivindicações                 Reivindicações                                                         prata para feridas crônicas 1
+
+    Default                          Hover
+                                                                                                              Sensor eletroquímico para detecção de
+                                                                               BR 10 2021 990276-8                                                               2909     13/10/2026       11/01/2027               Exigência
+                                                                                                              glicose na saliva 2
+        Reivindicações                 Reivindicações (0)
+
+    Focus (setas trocam de aba)      Disabled                                                                 Membrana polimérica para dessalinização
+                                                                               BR 10 2023 990154-1                                                               2910     20/10/2026       18/01/2027               Exigência
+                                                                                                              de água salobra 3
+
+                                                                                                              Bioinsumo à base de fungos para controle
+                                                                               BR 10 2020 990832-6                                                               2911     27/10/2026       25/01/2027               Exigência
+                                                                                                              de pragas na soja 4
+
+
+                                                                             Linha em hover: color.bg.subtle. Coluna ordenada em azul com seta. Nº do pedido em mono e sem quebra. Prazo mais próximo em
+                                                                             color.feedback.warning, sempre com a data escrita.
+Componentes · navegação e feedback
+
+Item de conversa da sidebar                                                                                        Modal de confirmação
+
+
+    Tecnologias em saúde para licenciar         Default · título em 1 linha com reticências
+
+
+    Anuidades a vencer em dezembro              Hover · fundo bg.surface e aparece o menu
+                                                                                                                                                  Excluir conversa?
+    Portfólio de química verde                  Focus
+                                                                                                                                        A conversa Anuidades a vencer em dezembro sai do seu
+                                                                                                                                        histórico e não poderá ser recuperada.
+       Patentes em biocombustíveis              Ativo · nó azul + negrito (não depende só de cor)
+
+
+    Exigências técnicas recentes                                                                                                                                    Cancelar          Excluir conversa
+
+
+                     Renomear                   Menu aberto · Renomear e Excluir
+
+                     Excluir
+
+
+                                                                                                                   O foco começa em "Cancelar" (ação segura). Esc fecha. Texto branco sobre color.feedback.danger: 6,54:1.
+                                                Renomeando · Enter salva, Esc cancela
+
+
+                                                                                                                   Toast
+
+                                                                                                                          Conversa excluída.
+
+
+
+                                                                                                                          Filtro "Status: Exigência" removido.     Desfazer
+
+
+
+                                                                                                                          Não foi possível renomear a conversa.       Tentar de novo
+
+
+                                                                                                                   Canto inferior central da área de conversa, acima do campo. Some em 5 s (erros ficam até fechar).
+
+
+
+RetrievalSteps                                                                   Skeleton                                                                  EmptyState
+
+          Entendendo a pergunta
+
+          Buscando trechos em 612 patentes…
+
+          Escrevendo a resposta
+
+                                                                                                                                                                          Nada encontrado no histórico
+         Resposta baseada em 3 patentes                 Ver etapas
+                                                                                                                                                                         Nenhuma conversa tem "catalisador" no
+                                                                                                                                                                        título. Tente outra palavra ou comece uma
+Etapa atual: nó azul com pulso de 1,2 s e o ponto amarelo de encontro                                                                                                                 nova conversa.
+dentro. Concluída: verde com ✓. Pendente: contorno. Ao terminar, colapsa em
+                                                                                 Usado ao abrir uma conversa antiga ou a ficha. Brilho suave da                                        Limpar busca
+uma linha. Sem animação com prefers-reduced-motion.
+                                                                                 esquerda para a direita, 1,5 s.
+
+
+
+                                                                                                                                                           Ilustração de linha: nós soltos, linhas tracejadas e o ponto amarelo
+                                                                                                                                                           esperando a conexão. Mesma família do login.
+       encontra        patentes da UFRJ
+
+
+
+
+O ponto de encontro entre a
+pesquisa da UFRJ e quem                                                     Uso interno
+
+pode usá-la.
+                                                                       Entrar
+Pergunte sobre o portfólio de patentes do seu jeito. O Encontra        Use seu e-mail institucional da UFRJ.
+explica em linguagem simples, mostra o status atualizado e cita
+                                                                       E-mail institucional
+a fonte oficial.
+
+
+
+                                                                       Senha                                       Esqueci minha senha
+                   Universidade
+
+
+                                                           Indústria
+
+                                                                                                    Entrar
+
+
+                                                                       Acesso restrito à equipe da InovaUFRJ. Problemas para entrar? Fale
+                                                                       com o suporte de TI da agência.
+
+
+                                            Sociedade
+
+
+
+
+Uma iniciativa
+                                      Nova conversa
+      encontra
+              Nova conversa
+
+
+
+
+HOJE
+
+Patentes em biocombustíveis
+
+Exigências técnicas recentes                          Olá, Ana. O que vamos encontrar hoje?
+ONTEM                                                 Eu busco nas patentes da UFRJ pelo sentido da sua pergunta, explico em linguagem simples,
+                                                      mostro o status atualizado pela RPI e cito a fonte oficial em toda resposta.
+Explicação BR 10 2021 990112-3
+
+ÚLTIMOS 7 DIAS                                        PARA COMEÇAR
+
+Tecnologias em saúde para licenciar
+                                                                Quais patentes temos em                                            Explique em linguagem simples uma
+Anuidades a vencer em dezembro                                  biocombustíveis?                                                   patente pelo número
+
+MAIS ANTIGAS
+
+Portfólio de química verde                                      Quais pedidos tiveram exigência técnica                            Quais patentes concedidas em saúde
+                                                                no último mês?                                                     estão disponíveis para licenciamento?
+
+
+
+
+       Ana Ribeiro
+AR     Analista de Transferência de                        Filtrar   Status      Área (IPC)         Período
+       Tecnologia
+
+     Uso interno       por                                                       As respostas são geradas por IA a partir das patentes. Confira sempre a fonte.
+      encontra                        Patentes em biocombustíveis                                               Exemplo ilustrativo – patentes fictícias   Fontes desta resposta (3)
+
+
+              Nova conversa                                                                                                                                Trechos usados na resposta, com a parte citada em destaque .
+                                                                                 Quais patentes da UFRJ temos em biocombustíveis?
+
+                                      Encontrei 3 patentes da UFRJ ligadas a biocombustíveis: duas concedidas e uma em                                         1   BR 10 2019 990341-7        Reivindicação 1
+
+                                      exame 1       2   3 . A mais madura para licenciamento é a de biodiesel a partir de óleo de                            Processo de produção de biodiesel a partir de óleo residual
+HOJE                                                                                                                                                         de fritura
+                                      cozinha usado, concedida em 2024 1 .
+  Patentes em biocombustíveis                                                                                                                                  " Processo de produção de biodiesel caracterizado por
+                                         1     Processo de produção de biodiesel a partir de óleo residual de                            Concedida             utilizar óleo residual de fritura como matéria-prima ,
+Exigências técnicas recentes                   fritura                                                                                                         submetido a transesterificação metílica na presença de um
+                                               Transforma óleo de cozinha usado em biodiesel com um catalisador reaproveitável.                                catalisador heterogêneo recuperável…"
+ONTEM
+
+                                               BR 10 2019 990341-7         IPC C10L 1/02                            Ver ficha      Ver no INPI
+Explicação BR 10 2021 990112-3                                                                                                                               Abrir documento no INPI
+
+ÚLTIMOS 7 DIAS
+                                         2     Método de obtenção de etanol a partir do bagaço de cana-de-                               Em exame
+Tecnologias em saúde para licenciar                                                                                                                            2   BR 10 2020 990587-2        Resumo
+                                               açúcar
+                                                                                                                                                             Método de obtenção de etanol a partir do bagaço de cana-de-
+                                               Produz etanol a partir de resíduo da indústria de açúcar.
+Anuidades a vencer em dezembro                                                                                                                               açúcar
+                                               BR 10 2020 990587-2         IPC C12P 7/10                            Ver ficha      Ver no INPI
+MAIS ANTIGAS                                                                                                                                                   "A presente invenção refere-se a um método de obtenção
+                                                                                                                                                               de etanol a partir do bagaço de cana-de-açúcar ,
+Portfólio de química verde
+                                         3     Catalisador heterogêneo para transesterificação de óleos vegetais                         Concedida             compreendendo pré-tratamento hidrotérmico e hidrólise
+                                                                                                                                                               enzimática…"
+                                               Acelera a fabricação de biodiesel e pode ser reutilizado várias vezes.
+
+                                               BR 10 2017 990233-0         IPC B01J 23/02                           Ver ficha      Ver no INPI               Abrir documento no INPI
+
+
+                                      Fontes (3)    1   990341-7      2   990587-2        3   990233-0
+                                                                                                                                                               3   BR 10 2017 990233-0        Relatório descritivo
+
+                                             Compare as três patentes             Quais têm reivindicações sobre o catalisador?                              Catalisador heterogêneo para transesterificação de óleos
+                                                                                                                                                             vegetais
+                                             Quem são os inventores?
+                                                                                                                                                               "…o catalisador à base de óxido de cálcio suportado pode
+                                                                                                                                                               ser recuperado por filtração simples e reutilizado em ao
+       Ana Ribeiro                                                                                                                                             menos cinco ciclos de transesterificação sem perda
+AR     Analista de Transferência de                                                                                                                            significativa de atividade."
+       Tecnologia                         Status         Área (IPC)         Período
+
+     Uso interno       por                                                                                                                                   Abrir documento no INPI
+                                                        As respostas são geradas por IA a partir das patentes. Confira sempre a fonte.
+                                      Exigências técnicas recentes                                                                                                                            Exemplo ilustrativo – patentes fictícias
+      encontra
+              Nova conversa
+                                                                                                                        Quais pedidos tiveram exigência técnica nas últimas 4 semanas?
+
+
+                                                               4 pedidos receberam exigência técnica (despacho 6.1) nas últimas 4 RPIs. O prazo de
+HOJE                                                           resposta é de 90 dias a partir da publicação; o mais urgente vence em 04/01/2027 1 .
+
+Patentes em biocombustíveis                                                                                                                                           Prazo de
+                                                                 Nº do pedido                        Título                             RPI         Data                             Status
+                                                                                                                                                                      resposta
+  Exigências técnicas recentes
+
+                                                                 BR 10 2022 990418-5                 Curativo bioativo com              2908        06/10/2026        04/01/2027        Exigência
+ONTEM                                                                                                                                                                 mais urgente
+                                                                                                     nanopartículas de prata
+                                                                                                     para feridas crônicas
+Explicação BR 10 2021 990112-3
+                                                                                                      1
+
+ÚLTIMOS 7 DIAS
+                                                                 BR 10 2021 990276-8                 Sensor eletroquímico               2909        13/10/2026        11/01/2027        Exigência
+Tecnologias em saúde para licenciar                                                                  para detecção de
+                                                                                                     glicose na saliva 2
+Anuidades a vencer em dezembro
+                                                                 BR 10 2023 990154-1                 Membrana polimérica                2910        20/10/2026        18/01/2027        Exigência
+MAIS ANTIGAS                                                                                         para dessalinização de
+                                                                                                     água salobra 3
+Portfólio de química verde
+
+                                                                 BR 10 2020 990832-6                 Bioinsumo à base de                2911        27/10/2026        25/01/2027        Exigência
+                                                                                                     fungos para controle de
+                                                                                                     pragas na soja 4
+
+                                                               Ordenado pelo prazo mais próximo. Prazo = data de publicação na RPI + 90 dias.
+
+
+                                                               Fontes (4)      1   990418-5      2    990276-8           3   990154-1         4   990832-6
+
+
+                                                                     Quais desses são da área de saúde?                      Mostre o histórico do mais urgente
+
+                                                               Filtrando por    Status: Exigência             Período: últimas 4 semanas             Limpar filtros
+
+
+       Ana Ribeiro
+AR     Analista de Transferência de
+       Tecnologia                                                      Status       Área (IPC)                Período
+
+     Uso interno       por
+                                                                                              As respostas são geradas por IA a partir das patentes. Confira sempre a fonte.
+                                      Patentes em biocombustíveis                                               Exemplo ilustrativo – patentes fictícias   FICHA DA PATENTE
+      encontra
+              Nova conversa                                                      Quais patentes da UFRJ temos em biocombustíveis?                          Processo de produção de biodiesel a partir de
+                                                                                                                                                           óleo residual de fritura
+                                      Encontrei 3 patentes da UFRJ ligadas a biocombustíveis: duas concedidas e uma em
+                                                                                                                                                           BR 10 2019 990341-7                  Concedida            Ver no INPI
+                                      exame 1       2   3 . A mais madura para licenciamento é a de biodiesel a partir de óleo de
+HOJE
+                                      cozinha usado, concedida em 2024 1 .
+  Patentes em biocombustíveis                                                                                                                                    Em linguagem simples
+                                         1     Processo de produção de biodiesel a partir de óleo residual de                            Concedida           Esta invenção transforma óleo de cozinha usado em
+Exigências técnicas recentes                   fritura                                                                                                       biodiesel. O processo usa um catalisador que pode ser
+                                               Transforma óleo de cozinha usado em biodiesel com um catalisador reaproveitável.                              recuperado e usado de novo, o que reduz custo e resíduo.
+ONTEM
+                                                                                                                                                             Pode interessar a cooperativas de reciclagem e pequenas
+                                               BR 10 2019 990341-7         IPC C10L 1/02                            Ver ficha      Ver no INPI
+Explicação BR 10 2021 990112-3                                                                                                                               usinas.
+
+ÚLTIMOS 7 DIAS
+                                         2     Método de obtenção de etanol a partir do bagaço de cana-de-                               Em exame          Depósito                   Publicação                Concessão
+Tecnologias em saúde para licenciar            açúcar                                                                                                      15/07/2019                 21/01/2021                12/03/2024
+                                                                                                                                                           IPC                        Titular
+                                               Produz etanol a partir de resíduo da indústria de açúcar.
+Anuidades a vencer em dezembro                                                                                                                             C10L 1/02                  Universidade Federal do Rio de Janeiro
+                                               BR 10 2020 990587-2         IPC C12P 7/10                            Ver ficha      Ver no INPI
+                                                                                                                                                           Inventores
+MAIS ANTIGAS
+                                                                                                                                                           Marina A. Teixeira, Paulo H. Duarte e Luísa C. Ferreira
+Portfólio de química verde
+                                         3     Catalisador heterogêneo para transesterificação de óleos vegetais                         Concedida
+                                                                                                                                                             Resumo técnico        Reivindicações       Histórico de status
+                                               Acelera a fabricação de biodiesel e pode ser reutilizado várias vezes.
+                                                                                                                                                                 STATUS ATUAL · CONCEDIDA
+                                               BR 10 2017 990233-0         IPC B01J 23/02                           Ver ficha      Ver no INPI
+                                                                                                                                                                 16.1 · Concessão da patente
+                                                                                                                                                                 12/03/2024 · RPI 2774
+
+                                      Fontes (3)    1   990341-7      2   990587-2        3   990233-0                                                           9.1 · Deferimento 07/11/2023 · RPI 2757
+
+                                                                                                                                                                 6.1 · Exigência técnica 18/04/2023 · RPI 2728
+                                             Compare as três patentes             Quais têm reivindicações sobre o catalisador?
+                                                                                                                                                                 3.1 · Publicação do pedido 21/01/2021 · RPI 2611
+                                             Quem são os inventores?
+                                                                                                                                                                 Depósito 15/07/2019
+
+
+       Ana Ribeiro
+AR     Analista de Transferência de
+       Tecnologia                         Status         Área (IPC)         Período                                                                                               Perguntar sobre esta patente
+
+     Uso interno       por
+                                                        As respostas são geradas por IA a partir das patentes. Confira sempre a fonte.                                  Abre uma nova conversa com esta patente como filtro.
+                                      D · SIDEBAR SEM HISTÓRICO                                                                                                                     Exemplo ilustrativo – patentes fictícias
+      encontra
+              Nova conversa                               A · GERANDO RESPOSTA
+
+
+                                                                                             Quais patentes concedidas em saúde estão disponíveis para licenciamento?
+
+                                                              Entendendo a pergunta
+
+                                                              Buscando trechos em 612 patentes…
+
+                                                              Escrevendo a resposta
+
+
+
+
+                                                          B · SEM RESULTADO
+
+
+                                                                                                                                                Temos patentes sobre fusão nuclear?
+
+                                                                         Não encontrei patentes da UFRJ sobre fusão nuclear na base atual. Posso buscar temas
+      Ainda não há conversas                                             próximos, como física de plasmas ou reatores, ou você pode reformular a pergunta.
+
+ Suas perguntas ficam guardadas                                               Buscar física de plasmas              Buscar reatores
+ aqui, separadas por dia. Comece
+       em "Nova conversa".
+
+                                                          C · ERRO DE CONEXÃO
+
+
+
+                                                                      Não consegui me conectar para responder.                                                          Tentar de novo
+                                                                      Sua pergunta continua guardada. Verifique a internet e tente de novo.
+
+
+
+
+       Ana Ribeiro                                         Aguarde a resposta para perguntar de novo
+AR     Analista de Transferência de
+       Tecnologia                                            Status       Área (IPC)     Período                                                                                  Parar
+
+     Uso interno       por
+                                                                                       As respostas são geradas por IA a partir das patentes. Confira sempre a fonte.
+      encontra
+              Nova conversa
+
+
+
+
+HOJE
+
+Patentes em biocombustíveis
+
+Exigências técnicas recentes
+
+ONTEM
+
+Explicação BR 10 2021 990112-3
+
+ÚLTIMOS 7 DIAS
+
+Tecnologias em saúde para licenciar
+
+Anuidades a vencer em dezembro
+
+MAIS ANTIGAS
+
+Portfólio de química verde
+
+
+
+
+       Ana Ribeiro
+AR     Analista de Transferência de
+       Tecnologia
+
+     Uso interno       por
+Handoff para React + Tailwind Nomes de tokens iguais nas 5 rodadas; só os valores mudam. Ícones: lucide-react, strokeWidth 1.75.
+
+tokens.css                                                                             Componentes React
+
+                                                                                         AppShell                    sidebar, children, panel?: ReactNode
+  :root {
+    /* Cores · color.* */                                                                                            Grid 280 | 1fr | 480. O painel empurra a conversa.
+    --color-bg-app: #F3F7FC;
+    --color-bg-surface: #FFFFFF;                                                         Sidebar                     groups: ConversationGroup[], activeId?, onNew(), onSearch(q),
+    --color-bg-sidebar: #EAF1FA;                                                                                     user: { name, role }
+    --color-bg-subtle: #EEF3FA;                                                                                      Grupos Hoje, Ontem, Últimos 7 dias, Mais antigas. Vazio mostra EmptyState.
+    --color-text-primary: #14213D;
+    --color-text-secondary: #3F4D69;                                                     ConversationItem            id, title, active, onSelect(), onRename(title), onDelete()
+    --color-text-muted: #5A6782;
+                                                                                                                     Título em 1 linha. Menu com Renomear e Excluir.
+    --color-text-inverse: #FFFFFF;
+    --color-border-default: #D3DDEB;
+    --color-border-strong: #7587A8;                                                      Composer                    value, onChange, onSubmit, filters: ActiveFilter[],
+                                                                                                                     onFiltersChange, generating, onStop, size: 'lg' | 'md'
+    --color-brand-primary: #1B45A6;
+    --color-brand-primary-hover: #12347F;                                                                            'lg' no início (3 linhas). Enter envia.
+    --color-brand-accent: #1A7346;
+    --color-focus-ring: #2453C9;                                                         FilterChip                  kind: 'status' | 'ipc' | 'periodo', selected, options,
+    --color-feedback-success: #1A7346;                                                                               onSelect(value)
+    --color-feedback-warning: #8F5300;                                                                               Abre menu de opções. Ativo com ✓.
+    --color-feedback-danger: #B3261E;
+    --color-feedback-info: #1B45A6;
+                                                                                         ActiveFilterTag             label, onRemove()
+    --color-citation-bg: #E1EAFA;
+    --color-citation-text: #1B45A6;                                                                                  Linha acima do campo. Botão x com aria-label.
+    --color-highlight-source: #FFE38A;
+                                                                                         UserMessage                 children
+    /* Status · color.status.* (fundo, texto, ícone) */                                                              Balão branco à direita.
+    --color-status-depositado-bg: #EDF1F7;
+    --color-status-depositado-text: #3A4862;                                             AssistantAnswer             markdown, citations: Citation[], patents?: Patent[], followUps:
+    --color-status-depositado-icon: #3A4862;                                                                         string[], onCitationClick(n), onFeedback(v), onCopy(),
+    --color-status-publicado-bg: #E3EDFC;                                                                            onRegenerate()
+    --color-status-publicado-text: #1A4C9E;
+                                                                                                                     Sem balão. Renderiza parágrafos, listas, negrito e tabelas.
+    --color-status-publicado-icon: #1A4C9E;
+    --color-status-em-exame-bg: #DCF2F3;
+                                                                                         CitationMarker              n, patentNumber, section, active, onClick()
+    --color-status-em-exame-text: #0B6670;
+    --color-status-em-exame-icon: #0B6670;                                                                           Tooltip com nº e seção no hover/foco.
+    --color-status-exigencia-bg: #FFF0D4;
+    --color-status-exigencia-text: #844600;                                              SourceChip                  n, patentNumber, section, compact?: boolean
+    --color-status-exigencia-icon: #844600;                                                                          compact mostra só o final do nº; aria-label sempre completo.
+    --color-status-concedida-bg: #DDF2E5;
+    --color-status-concedida-text: #166638;
+                                                                                         PatentCard                  patent: Patent, citation?: number, selected?, onOpenSheet()
+    --color-status-concedida-icon: #166638;
+    --color-status-indeferida-bg: #FCE3E1;
+                                                                                                                     Título, nº, resumo leigo (2 linhas), StatusBadge, IPC, Ver ficha, Ver no INPI.
+    --color-status-indeferida-text: #A3211A;
+    --color-status-indeferida-icon: #A3211A;                                             StatusBadge                 status: PatentStatus, size: 'sm' | 'md'
+    --color-status-arquivada-bg: #ECEEF2;                                                                            Ícone + texto + cor. 8 variantes.
+    --color-status-arquivada-text: #4A5263;
+    --color-status-arquivada-icon: #4A5263;                                              SourcesPanel                sources: Source[], activeN?, onClose()
+    --color-status-extinta-bg: #F6E3EC;
+                                                                                                                     Rola até o item ativo ao abrir por citação.
+    --color-status-extinta-text: #8A1D4E;
+    --color-status-extinta-icon: #8A1D4E;
+                                                                                         SourceItem                  n, patentNumber, title, section, excerpt, highlight: [start, end],
+                                                                                                                     inpiUrl, active
+    /* Tipografia · font.* e text.* */
+    --font-display: 'Nunito Sans', system-ui, sans-serif;                                                            Trecho usado em <mark>.
+    --font-body: 'Nunito Sans', system-ui, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, monospace;                               PatentSheet                 patent: Patent, history: Dispatch[], tab, onTabChange, onAsk(),
+    --text-xs-size: 12px; --text-xs-line: 16px; --text-xs-weight: 600;                                               onClose()
+    --text-sm-size: 14px; --text-sm-line: 20px; --text-sm-weight: 400;                                               Painel de 480 px. Ação primária: Perguntar sobre esta patente.
+    --text-base-size: 16px; --text-base-line: 26px; --text-base-weight: 400;
+    --text-lg-size: 18px; --text-lg-line: 28px; --text-lg-weight: 600;
+                                                                                         StatusTimeline              items: { date, rpi?, code?, description }[], current: PatentStatus
+    --text-xl-size: 22px; --text-xl-line: 30px; --text-xl-weight: 700;
+                                                                                                                     Mais recente primeiro; status atual destacado.
+    --text-2xl-size: 28px; --text-2xl-line: 36px; --text-2xl-weight: 700;
+    --text-3xl-size: 40px; --text-3xl-line: 48px; --text-3xl-weight: 800;
+                                                                                         Tabs                        items: { id, label, disabled? }[], value, onChange(id)
+    /* Espaço · space.1–12 (base 4 px) */                                                                            role=tablist, setas trocam de aba.
+    --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+    --space-5: 20px; --space-6: 24px; --space-7: 28px; --space-8: 32px;                  DataTable                   columns, rows, sortBy?, onSort?, dense?: boolean
+    --space-9: 36px; --space-10: 40px; --space-11: 44px; --space-12: 48px;
+                                                                                                                     Cabeçalho bg.subtle. Nº do pedido em mono.
+
+    /* Raios, sombras, larguras */
+                                                                                         RetrievalSteps              step: 1 | 2 | 3, patentCount, done?, onToggle()
+    --radius-sm: 6px; --radius-md: 8px; --radius-lg: 12px; --radius-full:
+  9999px;                                                                                                            aria-live=polite. Colapsa ao terminar.
+    --shadow-sm: 0 1px 2px rgba(20, 33, 61, .08);
+    --shadow-md: 0 4px 12px rgba(20, 33, 61, .10);                                       Toast                       tone: 'success' | 'info' | 'danger', message, action?: { label,
+    --shadow-lg: 0 16px 40px rgba(20, 33, 61, .16);                                                                  onClick }
+    --width-sidebar: 280px; --width-chat: 760px; --width-panel: 480px;                                               5 s; erro fica até fechar.
+  }
+                                                                                         ConfirmDialog               title, body, confirmLabel, tone: 'danger', onConfirm(), onCancel()
+  /* Foco visível em todo elemento interativo */
+                                                                                                                     Foco inicial em Cancelar.
+  :focus-visible {
+     outline: 2px solid var(--color-focus-ring);
+     outline-offset: 2px;                                                                EmptyState                  illustration: 'nodes', title, body, action?
+
+  }                                                                                                                  Ilustração de nós e linhas.
+
+  @media (prefers-reduced-motion: reduce) {                                              Skeleton                    variant: 'answer' | 'card' | 'line'
+    *, *::before, *::after { animation: none !important; transition: none                                            aria-busy no container.
+  !important; }
+  }
+                                                                                         SampleDataBadge             —
+                                                                                                                     Selo Exemplo ilustrativo – patentes fictícias.
+
+                                                                                         InternalBadge               —
+                                                                                                                     Selo Uso interno. Some com audience='external'.
+
+
+
+
+                                                                                          Tipos principais
+                                                                                          type PatentStatus = 'depositado' | 'publicado' | 'em-exame' | 'exigencia'
+                                                                                            | 'concedida' | 'indeferida' | 'arquivada' | 'extinta';
+                                                                                          type Patent = { number: string; title: string; laySummary: string;
+                                                                                            status: PatentStatus; ipc: string; holder: string; inventors: string[];
+                                                                                            filedAt: string; publishedAt?: string; grantedAt?: string; inpiUrl: string };
+                                                                                          type Source = { n: number; patentNumber: string; title: string;
+                                                                                            section: string; excerpt: string; highlight: [number, number]; inpiUrl: string };
+                                                                                          type Dispatch = { date: string; rpi?: number; code?: string; description: string };
+
+
+
+
+                                                                                          Preparado para o modo externo
+                                                                                          Um contexto AudienceProvider value="internal" | "external" esconde, sem mudar o layout:
+                                                                                          InternalBadge, avatar e cargo do rodapé, filtros de prazo/exigência e o histórico de despachos
+                                                                                          internos. Sidebar, conversa, cartões, fontes e ficha ficam iguais.
+
+
+
+
+tailwind.config.js
+
+  /** tailwind.config.js · Tailwind 3 */
+  module.exports = {
+    content: ['./index.html', './src/**/*.{js,jsx,ts,tsx}'],
+    theme: {
+       extend: {
+         colors: {
+            bg: { app: 'var(--color-bg-app)', surface: 'var(--color-bg-surface)', sidebar: 'var(--color-bg-sidebar)', subtle: 'var(--color-bg-subtle)' },
+            text: { primary: 'var(--color-text-primary)', secondary: 'var(--color-text-secondary)', muted: 'var(--color-text-muted)', inverse: 'var(--color-text-inverse)' },
+            border: { default: 'var(--color-border-default)', strong: 'var(--color-border-strong)' },
+            brand: { primary: 'var(--color-brand-primary)', 'primary-hover': 'var(--color-brand-primary-hover)', accent: 'var(--color-brand-accent)' },
+            focus: { ring: 'var(--color-focus-ring)' },
+            feedback: { success: 'var(--color-feedback-success)', warning: 'var(--color-feedback-warning)', danger: 'var(--color-feedback-danger)', info: 'var(--color-feedback-
+  info)' },
+            citation: { bg: 'var(--color-citation-bg)', text: 'var(--color-citation-text)' },
+            highlight: { source: 'var(--color-highlight-source)' },
+            status: {
+              depositado: { bg: 'var(--color-status-depositado-bg)', text: 'var(--color-status-depositado-text)', icon: 'var(--color-status-depositado-icon)' },
+              publicado: { bg: 'var(--color-status-publicado-bg)', text: 'var(--color-status-publicado-text)', icon: 'var(--color-status-publicado-icon)' },
+              'em-exame': { bg: 'var(--color-status-em-exame-bg)', text: 'var(--color-status-em-exame-text)', icon: 'var(--color-status-em-exame-icon)' },
+              exigencia: { bg: 'var(--color-status-exigencia-bg)', text: 'var(--color-status-exigencia-text)', icon: 'var(--color-status-exigencia-icon)' },
+              concedida: { bg: 'var(--color-status-concedida-bg)', text: 'var(--color-status-concedida-text)', icon: 'var(--color-status-concedida-icon)' },
+              indeferida: { bg: 'var(--color-status-indeferida-bg)', text: 'var(--color-status-indeferida-text)', icon: 'var(--color-status-indeferida-icon)' },
+              arquivada: { bg: 'var(--color-status-arquivada-bg)', text: 'var(--color-status-arquivada-text)', icon: 'var(--color-status-arquivada-icon)' },
+              extinta: { bg: 'var(--color-status-extinta-bg)', text: 'var(--color-status-extinta-text)', icon: 'var(--color-status-extinta-icon)' },
+            },
+         },
+         fontFamily: {
+            display: ['var(--font-display)'],
+            body: ['var(--font-body)'],
+            mono: ['var(--font-mono)'],
+         },
+         fontSize: {
+            xs: ['var(--text-xs-size)', { lineHeight: 'var(--text-xs-line)', fontWeight: 'var(--text-xs-weight)' }],
+            sm: ['var(--text-sm-size)', { lineHeight: 'var(--text-sm-line)', fontWeight: 'var(--text-sm-weight)' }],
+            base: ['var(--text-base-size)', { lineHeight: 'var(--text-base-line)', fontWeight: 'var(--text-base-weight)' }],
+            lg: ['var(--text-lg-size)', { lineHeight: 'var(--text-lg-line)', fontWeight: 'var(--text-lg-weight)' }],
+            xl: ['var(--text-xl-size)', { lineHeight: 'var(--text-xl-line)', fontWeight: 'var(--text-xl-weight)' }],
+            '2xl': ['var(--text-2xl-size)', { lineHeight: 'var(--text-2xl-line)', fontWeight: 'var(--text-2xl-weight)' }],
+            '3xl': ['var(--text-3xl-size)', { lineHeight: 'var(--text-3xl-line)', fontWeight: 'var(--text-3xl-weight)' }],
+         },
+         spacing: {
+            1: 'var(--space-1)', 2: 'var(--space-2)', 3: 'var(--space-3)', 4: 'var(--space-4)',
+            5: 'var(--space-5)', 6: 'var(--space-6)', 7: 'var(--space-7)', 8: 'var(--space-8)',
+            9: 'var(--space-9)', 10: 'var(--space-10)', 11: 'var(--space-11)', 12: 'var(--space-12)',
+         },
+         borderRadius: {
+            sm: 'var(--radius-sm)', md: 'var(--radius-md)',
+            lg: 'var(--radius-lg)', full: 'var(--radius-full)',
+         },
+         boxShadow: {
+
