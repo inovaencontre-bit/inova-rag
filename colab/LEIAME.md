@@ -6,7 +6,7 @@ não alteram nada, então não há como estragar o banco.
 | Notebook | Para quê |
 |---|---|
 | `1_explorar.ipynb` | Contagens, lista de patentes, uma patente por dentro, gráficos dos trechos, falhas |
-| `2_buscar.ipynb` | Escrever uma pergunta e ver as patentes (palavras, significado ou híbrida) |
+| `2_buscar.ipynb` | Escrever uma pergunta e ver as patentes (palavras, significado ou híbrida), com **reranker** opcional e uma célula que **mede** se ele ajuda (use a GPU T4) |
 | `3_pipeline.ipynb` | **Processar PDFs novos** (⚠️ este **grava** no banco; veja a seção abaixo) |
 
 ## Como usar (cada integrante, uma vez)

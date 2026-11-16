@@ -97,6 +97,8 @@ alguns algumas patente patentes invenção invencao ufrj quero queria gostaria p
 RRF_K = 60            # constante usual do Reciprocal Rank Fusion
 MODELO_NOME = "bge-m3"
 MODOS = ("hibrida", "palavras", "vetor")
+reranker = None       # fica None até a célula "2b" carregar o modelo (o reranker é opcional)
+N_CANDIDATOS = 30     # quantos trechos da busca vão para o reranker reordenar
 
 
 def sem_acento(t):
@@ -139,8 +141,20 @@ def fundir(listas):
     return notas
 
 
-def buscar(consulta, modo="hibrida", n_patentes=5, trechos_por_patente=2, k_trechos=60):
-    """Patentes mais relevantes: [{pedido, titulo, score, trechos:[{secao, texto}]}]. Score maior = melhor."""
+def reordenar(consulta, trechos):
+    """Reranker: relê cada par (pergunta, trecho) JUNTOS e dá uma nota. Devolve {id do trecho: nota}.
+    trechos = linhas da tabela chunks (com id, cabecalho e texto)."""
+    if reranker is None:
+        raise RuntimeError("Reranker não carregado: rode a célula 2b (ou use rerank=False).")
+    pares = [(consulta, f"{c['cabecalho']}\\n\\n{c['texto']}") for c in trechos]
+    notas = reranker.predict(pares, batch_size=8, show_progress_bar=False)
+    return {c["id"]: float(n) for c, n in zip(trechos, notas)}
+
+
+def buscar(consulta, modo="hibrida", n_patentes=5, trechos_por_patente=2, k_trechos=60, rerank=False, n_candidatos=None):
+    """Patentes mais relevantes: [{pedido, titulo, score, trechos:[{secao, texto}]}]. Score maior = melhor.
+    rerank=True: os n_candidatos melhores trechos da busca (padrão N_CANDIDATOS) são reordenados pelo reranker, e a
+    nota passa a ser a dele (de outra escala que a da busca: não compare notas com e sem reranker)."""
     if modo not in MODOS:
         raise ValueError(f"modo deve ser um de {MODOS}")
     pal = rank_palavras(consulta, k_trechos) if modo in ("palavras", "hibrida") else []
@@ -154,7 +168,12 @@ def buscar(consulta, modo="hibrida", n_patentes=5, trechos_por_patente=2, k_trec
     if not notas:
         return []
     ids = sorted(notas, key=notas.get, reverse=True)
+    if rerank:
+        ids = ids[:n_candidatos or N_CANDIDATOS]      # o reranker é lento: só os melhores da busca passam por ele
     info = {c["id"]: c for c in tabela("chunks", "id,pedido,cabecalho,texto", {"id": "in.(" + ",".join(map(str, ids)) + ")"})}
+    if rerank:
+        notas = reordenar(consulta, [info[c] for c in ids if c in info])
+        ids = sorted(notas, key=notas.get, reverse=True)
     ts = termos(consulta)
     por_patente = {}
     for cid in ids:                                   # já em ordem: o 1º trecho de cada patente é o melhor dela
@@ -180,6 +199,21 @@ def mostrar(resultados):
 
 
 # --------------------------------------------------------------------------- notebooks
+def _conjuntos_de_perguntas() -> str:
+    """Código Python (texto) com as perguntas de tests/perguntas_*.csv embutidas, já que o notebook não clona o repositório."""
+    import csv
+    nomes = {"diretas": "perguntas_rascunho.csv", "paráfrase (leigo)": "perguntas_parafrase.csv"}
+    saida = ["CONJUNTOS = {"]
+    for rotulo, arquivo in nomes.items():
+        with open(PASTA.parent / "tests" / arquivo, encoding="utf-8", newline="") as f:
+            itens = [(r["pergunta"], r["pedido_esperado"]) for r in csv.DictReader(f)]
+        saida.append(f"    {rotulo!r}: [")
+        saida += [f"        ({p!r}, {e!r})," for p, e in itens]
+        saida.append("    ],")
+    saida.append("}")
+    return "\n".join(saida)
+
+
 def md(texto):
     return nbf.v4.new_markdown_cell(texto.strip("\n"))
 
@@ -274,6 +308,9 @@ Escreva uma pergunta em português e veja quais patentes aparecem. Três modos:
 - **vetor**: busca por *significado*. "trem que flutua" encontra "levitação magnética".
 - **hibrida**: junta as duas listas (RRF). É o padrão.
 
+Mais um recurso, **opcional**: o **reranker** (células 2b, 3 e 5), que relê os ~30 melhores trechos da busca e reordena. Aqui você também
+**mede** se ele ajuda (célula 5). Recomendado usar a **GPU T4**: o reranker na CPU é lento.
+
 Lembrete: isto é busca de **descoberta** (top-k). Não serve para "quantas patentes têm X?" nem para listas completas.
 
 **Antes de rodar (uma vez):** crie os Secrets `SUPABASE_URL` e `SUPABASE_ANON_KEY` (ícone 🔑 à esquerda, com "Acesso ao notebook" ligado).
@@ -296,12 +333,29 @@ print("Modelo pronto em:", modelo.device)
 TITULOS = {p["pedido"]: p["titulo"] for p in tabela("patentes", "pedido,titulo")}
 print(len(TITULOS), "patentes no banco")
 ''' + BUSCA),
-        md("## 3. Perguntar"),
+        md("""
+## 2b. Carregar o reranker (opcional)
+O **reranker** é um segundo avaliador: depois que a busca acha ~30 trechos candidatos, ele lê **a pergunta e cada trecho juntos** e
+dá uma nota, reordenando a lista. É mais preciso que comparar vetores prontos, mas mais lento, por isso só vê os melhores da busca.
+O modelo (`BAAI/bge-reranker-v2-m3`) já vem treinado: baixa ~2 GB na primeira vez. Não guarda nada no banco.
+"""),
+        code('''
+from sentence_transformers import CrossEncoder
+RERANKER_NOME = "BAAI/bge-reranker-v2-m3"
+if torch.cuda.is_available():
+    reranker = CrossEncoder(RERANKER_NOME, device="cuda", max_length=512, model_kwargs={"torch_dtype": torch.float16})
+    print(f"Reranker pronto na GPU. Memória da GPU em uso (BGE-M3 + reranker): {torch.cuda.memory_allocated() / 1e9:.1f} GB")
+else:
+    reranker = CrossEncoder(RERANKER_NOME, device="cpu", max_length=512)
+    print("Reranker pronto na CPU (funciona, mas fica bem mais lento: use a GPU T4 se puder).")
+'''),
+        md("## 3. Perguntar\nCom `RERANK = True` a lista final passa pelo reranker (célula 2b). Para ver a diferença, rode as duas opções."),
         code('''
 PERGUNTA = "tratamento de câncer de mama"
 MODO = "hibrida"        # "hibrida", "palavras" ou "vetor"
+RERANK = True           # True = reordena os ~30 melhores trechos com o reranker
 
-mostrar(buscar(PERGUNTA, MODO))
+mostrar(buscar(PERGUNTA, MODO, rerank=RERANK))
 '''),
         md("## 4. Comparar os três modos na mesma pergunta\nBom para entender onde cada um acerta: tente uma pergunta em linguagem de leigo, como *\"remédio para quem tem tumor\"*."),
         code('''
@@ -309,8 +363,57 @@ import pandas as pd
 PERGUNTA = "remédio para quem tem tumor"
 
 tabela_modos = {m: [f"{p['pedido']} — {p['titulo'][:45]}" for p in buscar(PERGUNTA, m)] for m in MODOS}
+tabela_modos["hibrida + reranker"] = [f"{p['pedido']} — {p['titulo'][:45]}" for p in buscar(PERGUNTA, "hibrida", rerank=True)]
 pd.set_option("display.max_colwidth", 80)
 pd.DataFrame(tabela_modos, index=range(1, 6))
+'''),
+        md("""
+## 5. Medir: o reranker melhora?
+Roda as **20 perguntas de teste** do projeto (10 "diretas" e 10 em linguagem de leigo, cada uma com a patente esperada) em cada modo e conta:
+**1º lugar** (a patente esperada veio em primeiro), **top 3**, **MRR** (média de 1/posição; 1,0 = sempre em 1º) e o **tempo** por pergunta.
+
+⚠️ **Isto é um teste fácil e pequeno**: só 10 patentes de assuntos bem diferentes, e as perguntas foram escritas pelo assistente, não por
+usuários reais. Serve para ver se o reranker **estraga** algo ou tem efeito óbvio, **não** para decidir sozinho. A decisão final
+precisa do conjunto de avaliação com perguntas reais da InovaUFRJ e mais patentes (etapa 9). A 1ª pergunta é descartada do tempo (aquecimento da GPU).
+"""),
+        code('''
+import time
+import pandas as pd
+
+''' + _conjuntos_de_perguntas() + '''
+
+def avaliar(perguntas, **opcoes):
+    posicoes, tempos = [], []
+    for pergunta, esperado in perguntas:
+        t = time.time()
+        pedidos = [p["pedido"] for p in buscar(pergunta, n_patentes=5, **opcoes)]
+        tempos.append(time.time() - t)
+        posicoes.append(pedidos.index(esperado) + 1 if esperado in pedidos else None)
+    n = len(posicoes)
+    return {"1º lugar": sum(p == 1 for p in posicoes), "top 3": sum(p is not None and p <= 3 for p in posicoes),
+            "MRR": round(sum(1 / p for p in posicoes if p) / n, 3), "s/pergunta": round(sum(tempos) / n, 2), "perguntas": n}
+
+buscar("aquecimento", "hibrida", rerank=reranker is not None)      # aquecimento: não entra na conta
+linhas = {}
+for nome, perguntas in CONJUNTOS.items():
+    for modo, rr in [("palavras", False), ("vetor", False), ("hibrida", False), ("hibrida", True)]:
+        linhas[(nome, modo + (" + reranker" if rr else ""))] = avaliar(perguntas, modo=modo, rerank=rr)
+pd.DataFrame(linhas).T
+'''),
+        md("""
+**Como ler:** compare a linha `hibrida` com `hibrida + reranker` dentro de cada conjunto. Se o reranker sobe o 1º lugar sem custar muito tempo, vale levá-lo
+para o backend (`src/recuperar.py`, ainda sem reranker). Se empata, não prova nada neste teste pequeno. Se piora, olhe qual pergunta mudou antes de concluir.
+"""),
+        md("## 6. Onde o reranker mudou o resultado\nMostra só as perguntas em que a patente em 1º lugar **mudou** com o reranker (e se ela era a esperada)."),
+        code('''
+for nome, perguntas in CONJUNTOS.items():
+    for pergunta, esperado in perguntas:
+        sem = buscar(pergunta, "hibrida", n_patentes=1)[0]["pedido"]
+        com = buscar(pergunta, "hibrida", n_patentes=1, rerank=True)[0]["pedido"]
+        if sem != com:
+            print(f"[{nome}] {pergunta}\\n   sem reranker: {sem} {'(certo)' if sem == esperado else ''}"
+                  f"\\n   com reranker: {com} {'(certo)' if com == esperado else ''}\\n   esperado:     {esperado}\\n")
+print("(Se nada apareceu acima, o reranker não mudou nenhum 1º lugar neste teste.)")
 '''),
     ]
 
