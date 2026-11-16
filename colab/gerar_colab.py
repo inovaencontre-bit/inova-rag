@@ -40,7 +40,9 @@ def _segredo(nome):
     except Exception as e:                            # segredo não criado ou sem acesso ao notebook
         raise RuntimeError(f"Segredo {nome} não encontrado (ou sem 'Acesso ao notebook'). Veja as instruções acima.") from e
 
-URL = _segredo("SUPABASE_URL").rstrip("/")
+import re
+# Aceita o endereço com ou sem "/rest/v1" no fim (a página "Data API" do Supabase mostra com).
+URL = re.sub(r"(/rest/v1)?/*$", "", _segredo("SUPABASE_URL").strip())
 _CHAVE = _segredo("SUPABASE_ANON_KEY")
 # Chaves novas (sb_publishable_...) vão só em "apikey"; as antigas (JWT) vão também em "Authorization".
 CAB = {"apikey": _CHAVE} if _CHAVE.startswith("sb_") else {"apikey": _CHAVE, "Authorization": f"Bearer {_CHAVE}"}
@@ -208,7 +210,7 @@ ligando "Acesso ao notebook" em cada um:
 
 | Nome | O que colocar |
 |---|---|
-| `SUPABASE_URL` | o endereço do projeto, que o responsável pelo banco passa para o grupo |
+| `SUPABASE_URL` | o endereço do projeto (`https://xxxx.supabase.co`), que o responsável pelo banco passa para o grupo |
 | `SUPABASE_ANON_KEY` | a chave pública de leitura (também passada pelo responsável) |
 
 Depois: menu **Ambiente de execução → Executar tudo**.
