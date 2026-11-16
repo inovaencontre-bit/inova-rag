@@ -55,6 +55,14 @@ CREATE TABLE IF NOT EXISTS chunks (             -- etapa 5: trechos que serão i
     UNIQUE (pedido, ordem)
 );
 CREATE INDEX IF NOT EXISTS idx_chunks_pedido ON chunks(pedido);
+CREATE TABLE IF NOT EXISTS embeddings (         -- etapa 7: vetor de cada trecho, por modelo (permite comparar A e B)
+    chunk_id   INTEGER NOT NULL REFERENCES chunks(id) ON DELETE CASCADE,
+    modelo     TEXT NOT NULL,                   -- ex.: "bge-m3"; o nome do modelo fica sempre junto do vetor
+    dim        INTEGER NOT NULL,
+    vetor      BLOB NOT NULL,                   -- float32, já normalizado (produto interno = cosseno)
+    texto_hash TEXT NOT NULL,                   -- hash do texto indexado: detecta trecho que mudou
+    PRIMARY KEY (chunk_id, modelo)
+);
 CREATE TABLE IF NOT EXISTS falhas (             -- fila de revisão manual
     id     INTEGER PRIMARY KEY,
     pedido TEXT NOT NULL,

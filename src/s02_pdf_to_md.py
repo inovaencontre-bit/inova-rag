@@ -49,6 +49,7 @@ def _preparar_docling() -> None:
     if _docling_conv is not None:
         return
     os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
+    import sklearn  # noqa: F401 -- antes de torch (que o docling carrega): a ordem inversa derruba o Python neste ambiente
     from docling.datamodel.base_models import InputFormat
     from docling.datamodel.pipeline_options import PdfPipelineOptions
     from docling.document_converter import DocumentConverter, PdfFormatOption

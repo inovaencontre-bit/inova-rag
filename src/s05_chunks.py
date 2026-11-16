@@ -155,7 +155,15 @@ def gerar(con, pedido: str, limite: int, sobreposicao: int) -> list[dict]:
     return trechos
 
 
-def gravar(con, pedido: str, trechos: list[dict], parametros: str) -> None:
+def gravar(con, pedido: str, trechos: list[dict], parametros: str) -> bool:
+    """Grava os trechos da patente. Devolve False (e não toca no banco) se já estão idênticos:
+    regravar mudaria os ids e invalidaria os vetores da etapa 7 sem necessidade."""
+    novos = [(t["secao"], t["num"], i, t["texto"], t["cab"], parametros) for i, t in enumerate(trechos)]
+    atuais = [tuple(r) for r in con.execute(
+        "SELECT secao, reivindicacao_numero, ordem, texto, cabecalho, parametros FROM chunks WHERE pedido = ? ORDER BY ordem",
+        (pedido,))]
+    if novos == atuais:
+        return False
     with con:
         con.execute("DELETE FROM chunks WHERE pedido = ?", (pedido,))
         con.executemany(
@@ -163,6 +171,7 @@ def gravar(con, pedido: str, trechos: list[dict], parametros: str) -> None:
             "VALUES (?,?,?,?,?,?,?,?)",
             [(pedido, t["secao"], t["num"], i, t["texto"], t["cab"], n_palavras(t["texto"]), parametros)
              for i, t in enumerate(trechos)])
+    return True
 
 
 def main(argv=None) -> int:
@@ -180,16 +189,17 @@ def main(argv=None) -> int:
     if not pedidos:
         print("Nenhuma patente com seções no banco (rode a etapa 4 antes).")
         return 1
-    total = 0
+    total = alteradas = 0
     for p in pedidos:
         trechos = gerar(con, p, args.palavras, args.sobreposicao)
-        gravar(con, p, trechos, parametros)
+        alteradas += gravar(con, p, trechos, parametros)
         total += len(trechos)
         cont = {s: sum(t["secao"] == s for t in trechos) for s in ("resumo", "reivindicacoes", "descritivo")}
         tam = [n_palavras(t["texto"]) for t in trechos if t["secao"] == "descritivo"]
         print(f"  {p}  {len(trechos):>3} trechos  (resumo {cont['resumo']}, reivindicações {cont['reivindicacoes']:>2}, "
               f"descritivo {cont['descritivo']:>2}: {min(tam, default=0)}–{max(tam, default=0)} palavras)")
-    print(f"{total} trechos em {len(pedidos)} patentes  [{parametros}]")
+    print(f"{total} trechos em {len(pedidos)} patentes  [{parametros}]  |  "
+          f"{alteradas} patente(s) regravada(s), {len(pedidos) - alteradas} sem mudança")
     return 0
 
 
