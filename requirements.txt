@@ -32,3 +32,8 @@ torch>=2.2                    # com placa NVIDIA, instale a versão com CUDA (ve
 
 # ---- Só para gerar o PDF explicativo (docs/gerar_explicacao.py)
 reportlab>=4.0                # testado: 4.5.1
+
+# ---- LLM e backend local (etapa 6 e src/api.py)
+anthropic>=0.107              # testado: 0.107.1 (API do Claude; a chave ANTHROPIC_API_KEY fica só no .env)
+fastapi>=0.115                # testado: 0.115.0
+uvicorn>=0.30                 # testado: 0.30.6

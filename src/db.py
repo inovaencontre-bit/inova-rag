@@ -70,6 +70,15 @@ CREATE TABLE IF NOT EXISTS embeddings (         -- etapa 7: vetor de cada trecho
     texto_hash TEXT NOT NULL,                   -- hash do texto indexado: detecta trecho que mudou
     PRIMARY KEY (chunk_id, modelo)
 );
+CREATE TABLE IF NOT EXISTS resumos (            -- etapa 6: resumo em linguagem simples (LLM), 1 por patente
+    pedido        TEXT PRIMARY KEY REFERENCES patentes(pedido) ON DELETE CASCADE,
+    texto         TEXT NOT NULL,
+    modelo        TEXT NOT NULL,                -- qual LLM escreveu (ex.: claude-haiku-5-5); "falso" = texto de teste
+    versao_prompt TEXT NOT NULL,                -- muda quando o prompt muda: permite regerar só os antigos
+    entrada_hash  TEXT NOT NULL,                -- hash do que o LLM leu (resumo + 1a reivindicação): detecta mudança
+    revisado      INTEGER NOT NULL DEFAULT 0,   -- 1 = a InovaUFRJ conferiu este resumo
+    data          TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS falhas (             -- fila de revisão manual
     id     INTEGER PRIMARY KEY,
     pedido TEXT NOT NULL,

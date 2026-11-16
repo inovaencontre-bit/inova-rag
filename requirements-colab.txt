@@ -9,3 +9,4 @@ pymupdf4llm>=2.1
 docling>=2.150            # pesado: baixa modelos na 1ª vez
 scikit-learn>=1.3
 sentence-transformers>=3.0
+anthropic>=0.107              # etapa 6 (resumos): API do Claude. Testado: 0.107.1

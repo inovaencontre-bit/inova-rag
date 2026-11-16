@@ -63,8 +63,11 @@ def rank_vetor(con, consulta: str, k: int, modelo: str | None = None) -> list[tu
 
 
 def buscar(con, consulta: str, modo: str = "hibrida", n_patentes: int = 5, trechos_por_patente: int = 2,
-           k_trechos: int = 60, modelo: str | None = None) -> list[dict]:
-    """Patentes mais relevantes: [{pedido, titulo, score, trechos: [{secao, texto}]}]. Score maior = melhor."""
+           k_trechos: int = 60, modelo: str | None = None, completo: bool = False) -> list[dict]:
+    """Patentes mais relevantes: [{pedido, titulo, score, trechos: [{secao, texto}]}]. Score maior = melhor.
+
+    completo=True (usado pela API/LLM): cada trecho traz o texto INTEIRO em 'texto', a frase achada em 'destaque'
+    (trecho com os termos marcados, ou o início do texto) e o 'chunk_id'. Sem isso, 'texto' é só uma prévia."""
     if modo not in MODOS:
         raise ValueError(f"modo deve ser um de {MODOS}")
     pal = rank_palavras(con, consulta, k_trechos) if modo in ("palavras", "hibrida") else []
@@ -95,8 +98,12 @@ def buscar(con, consulta: str, modo: str = "hibrida", n_patentes: int = 5, trech
             continue
         p = por_patente.setdefault(r["pedido"], {"pedido": r["pedido"], "titulo": r["titulo"], "score": notas[cid], "trechos": []})
         if len(p["trechos"]) < trechos_por_patente:
-            p["trechos"].append({"secao": r["cabecalho"].split(" | ")[-1],
-                                 "texto": marcado.get(cid) or " ".join(r["texto"].split())[:260]})
+            previa = marcado.get(cid) or " ".join(r["texto"].split())[:260]
+            if completo:
+                p["trechos"].append({"chunk_id": cid, "secao": r["cabecalho"].split(" | ")[-1],
+                                     "texto": " ".join(r["texto"].split()), "destaque": previa})
+            else:
+                p["trechos"].append({"secao": r["cabecalho"].split(" | ")[-1], "texto": previa})
     return sorted(por_patente.values(), key=lambda p: p["score"], reverse=True)[:n_patentes]
 
 

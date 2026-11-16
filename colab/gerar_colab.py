@@ -359,6 +359,13 @@ if faltam:
     raise RuntimeError(f"Faltam segredos (ou sem 'Acesso ao notebook'): {', '.join(faltam)}. Veja as instruções acima.")
 os.environ["INOVA_BANCO"] = "supabase"          # as etapas gravam no Supabase, não num arquivo local
 print("Segredos ok:", ", ".join(NOMES))
+
+# Opcional: só a etapa 6 (resumos em linguagem simples) usa a API do Claude, que é paga. Sem a chave ela só simula.
+try:
+    os.environ["ANTHROPIC_API_KEY"] = userdata.get("ANTHROPIC_API_KEY")
+    print("ANTHROPIC_API_KEY ok: a etapa 6 vai gerar resumos de verdade.")
+except Exception:
+    print("Sem ANTHROPIC_API_KEY: a etapa 6 (resumos) só vai mostrar o que faria (--dry-run).")
 '''),
         md("## 2. Baixar o código do projeto\nO repositório é privado, por isso o token. Ele vai só no pedido, não é gravado no disco."),
         code('''
@@ -449,6 +456,18 @@ Cada etapa mostra uma linha por patente; **FALHA** significa revisão manual (fi
 '''),
         code('''
 !python src/s07_indices.py --vetores
+'''),
+        md("""
+## 9b. Resumo em linguagem simples (etapa 6, usa a API do Claude)
+Escreve 1 parágrafo para cada patente que ainda **não tem** resumo (as já feitas são puladas, então não gasta de novo).
+Antes, rode **uma vez** o arquivo `sql/resumos.sql` no Supabase (SQL Editor) para criar a tabela `resumos`.
+Para limitar o gasto, mude `LIMITE`. Sem o segredo `ANTHROPIC_API_KEY` ele só simula (`--dry-run`).
+Resumo com defeito (ex.: menciona status) não é gravado: vai para a tabela `falhas`.
+"""),
+        code('''
+LIMITE = 10                                       # no máximo N resumos por rodada
+SIMULAR = "" if os.environ.get("ANTHROPIC_API_KEY") else "--dry-run"
+!python src/s06_resumos.py --limite {LIMITE} {SIMULAR}
 '''),
         md("## 10. Resumo\nCompare com as contagens do passo 4: patentes, trechos e vetores devem ter subido. Falhas aparecem abaixo."),
         code('''
