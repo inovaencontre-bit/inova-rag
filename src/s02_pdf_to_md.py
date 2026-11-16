@@ -160,6 +160,11 @@ def main(argv=None) -> int:
         return 0
 
     patentes = lista.ler_lista()
+    if lista.usa_banco():    # o registro é o banco (todas as patentes), mas a sessão só tem os PDFs que baixou
+        com_pdf = [p for p in patentes if (lista.PASTA_LIDO / p["pdf"]).exists()]
+        if len(com_pdf) < len(patentes):
+            print(f"({len(patentes) - len(com_pdf)} patente(s) registrada(s) sem PDF nesta sessão: ignoradas)")
+        patentes = com_pdf
     if args.pedido:
         patentes = [p for p in patentes if p["pedido"] == args.pedido]
         if not patentes:

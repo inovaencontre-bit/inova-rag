@@ -315,9 +315,161 @@ pd.DataFrame(tabela_modos, index=range(1, 6))
     ]
 
 
+def pipeline():
+    return [
+        md("""
+# INOVA-RAG — Processar patentes novas (ESCREVE no banco)
+
+⚠️ **Diferente dos outros dois notebooks, este grava no banco compartilhado.** Rode quando for processar PDFs novos, e só
+**uma pessoa por vez** (combine no grupo). Se ninguém colocou PDFs novos, ele não faz nada.
+
+## O caminho de um PDF
+```
+Você solta o PDF no Supabase (Storage → pdfs → nao_lido)
+   → este notebook baixa → registra (recusa duplicado) → vira texto → limpa → separa seções
+   → divide em trechos → gera vetores → grava no banco → o PDF vai para lido/ (ou erro/<tipo>/)
+```
+
+## Antes de rodar (uma vez)
+Crie 4 segredos (ícone 🔑 → *Adicionar novo segredo*, e ligue "Acesso ao notebook" em cada):
+
+| Nome | O que é |
+|---|---|
+| `GITHUB_TOKEN` | token do GitHub **só de leitura** do repositório (Settings → Developer settings → Fine-grained tokens → só `inova-rag`, permissão *Contents: Read-only*) |
+| `SUPABASE_URL` | endereço do projeto (`https://xxxx.supabase.co`) |
+| `SUPABASE_SECRET_KEY` | chave **secret** (`sb_secret_...`): dá poder de escrita, só o grupo deve ter |
+| `DATABASE_URL` | endereço do banco com a senha (Supabase → Connect → *Session pooler*) |
+
+Essas chaves dão **poder total**: nunca as coloque dentro do notebook, do código, de prints nem de mensagens.
+Recomendado: **Ambiente de execução → Alterar tipo → GPU T4** (o `docling` e o BGE-M3 ficam bem mais rápidos).
+"""),
+        md("## 1. Segredos"),
+        code('''
+import os
+from google.colab import userdata
+
+NOMES = ["GITHUB_TOKEN", "SUPABASE_URL", "SUPABASE_SECRET_KEY", "DATABASE_URL"]
+faltam = []
+for n in NOMES:
+    try:
+        os.environ[n] = userdata.get(n)
+    except Exception:
+        faltam.append(n)
+if faltam:
+    raise RuntimeError(f"Faltam segredos (ou sem 'Acesso ao notebook'): {', '.join(faltam)}. Veja as instruções acima.")
+os.environ["INOVA_BANCO"] = "supabase"          # as etapas gravam no Supabase, não num arquivo local
+print("Segredos ok:", ", ".join(NOMES))
+'''),
+        md("## 2. Baixar o código do projeto\nO repositório é privado, por isso o token. Ele vai só no pedido, não é gravado no disco."),
+        code('''
+import base64, subprocess
+
+REPO = "https://github.com/inovaencontre-bit/inova-rag.git"
+PASTA = "/content/inova-rag"
+cab = base64.b64encode(f"x-access-token:{os.environ['GITHUB_TOKEN']}".encode()).decode()
+
+def git(*args):
+    r = subprocess.run(["git", "-c", f"http.extraHeader=Authorization: Basic {cab}", *args], capture_output=True, text=True)
+    if r.returncode:
+        raise RuntimeError("git falhou: " + r.stderr.replace(cab, "***")[:500])
+    return r.stdout
+
+if os.path.isdir(f"{PASTA}/.git"):
+    git("-C", PASTA, "pull", "--ff-only")       # sessão já tinha o código: só atualiza
+else:
+    git("clone", "--depth", "1", REPO, PASTA)
+%cd /content/inova-rag
+!git log -1 --format="Código na versão: %h  %s"
+'''),
+        md("## 3. Instalar as ferramentas\nNa primeira vez leva alguns minutos (o `docling` é pesado)."),
+        code('''
+!pip install -q -r requirements-colab.txt
+'''),
+        md("## 4. Conferir a conexão\nMostra o que há no bucket de PDFs e quantas linhas tem cada tabela. Se algo falhar aqui, pare e revise os segredos."),
+        code('''
+!python src/armazenamento.py listar
+'''),
+        code('''
+import sys
+sys.path.insert(0, "src")
+import db
+
+con = db.conectar()
+print({t: con.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
+       for t in ["patentes", "secoes", "reivindicacoes", "chunks", "embeddings", "falhas"]})
+con.close()
+'''),
+        md("""
+## 5. Baixar os PDFs novos (pasta `nao_lido/`)
+Só copia para esta sessão: nada muda no bucket ainda.
+"""),
+        code('''
+!python src/armazenamento.py baixar
+'''),
+        md("""
+## 6. Registrar
+Lê a capa de cada PDF (número do pedido, título, data, titulares), **recusa o que já está registrado** (mesmo conteúdo ou
+mesmo pedido) e grava no banco. PDF com problema vai para `erro/<tipo>/`.
+"""),
+        code('''
+!python src/gerar_lista_semente.py
+'''),
+        md("""
+## 7. Arrumar o bucket
+Espelha o que aconteceu: PDFs registrados vão para `lido/`; os com problema, para `erro/<tipo>/`.
+O que **não** foi processado fica em `nao_lido/`.
+"""),
+        code('''
+!python src/armazenamento.py arrumar
+'''),
+        md("""
+## 8. Completar patentes inacabadas (se houver)
+Se uma rodada anterior caiu entre o registro e a geração dos vetores, a patente fica registrada mas sem trechos.
+Este passo baixa o PDF dela de `lido/` para a etapa seguinte completar. Se não houver nada, ele só avisa.
+"""),
+        code('''
+!python src/armazenamento.py recuperar
+'''),
+        md("""
+## 9. Processar: texto → limpeza → seções → trechos → vetores
+Só as patentes que têm PDF **nesta sessão**. O `docling` e o BGE-M3 baixam modelos na primeira vez (alguns minutos).
+Cada etapa mostra uma linha por patente; **FALHA** significa revisão manual (fica na tabela `falhas`).
+"""),
+        code('''
+!python src/s02_pdf_to_md.py --conversor docling
+'''),
+        code('''
+!python src/s03_limpeza.py --conversor docling
+'''),
+        code('''
+!python src/s04_secoes.py
+'''),
+        code('''
+!python src/s05_chunks.py
+'''),
+        code('''
+!python src/s07_indices.py --vetores
+'''),
+        md("## 10. Resumo\nCompare com as contagens do passo 4: patentes, trechos e vetores devem ter subido. Falhas aparecem abaixo."),
+        code('''
+con = db.conectar()
+print({t: con.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
+       for t in ["patentes", "secoes", "reivindicacoes", "chunks", "embeddings", "falhas"]})
+print("\\nÚltimas falhas (revisão manual):")
+for r in con.execute("SELECT pedido, etapa, erro FROM falhas ORDER BY id DESC LIMIT 10").fetchall():
+    print(f"  {r['pedido']}  [{r['etapa']}]  {r['erro']}")
+con.close()
+'''),
+        code('''
+!python src/armazenamento.py listar
+'''),
+    ]
+
+
 def main():
     salvar("1_explorar.ipynb", explorar())
     salvar("2_buscar.ipynb", buscar())
+    salvar("3_pipeline.ipynb", pipeline())
 
 
 if __name__ == "__main__":

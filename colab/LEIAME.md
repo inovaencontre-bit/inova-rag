@@ -7,6 +7,7 @@ não alteram nada, então não há como estragar o banco.
 |---|---|
 | `1_explorar.ipynb` | Contagens, lista de patentes, uma patente por dentro, gráficos dos trechos, falhas |
 | `2_buscar.ipynb` | Escrever uma pergunta e ver as patentes (palavras, significado ou híbrida) |
+| `3_pipeline.ipynb` | **Processar PDFs novos** (⚠️ este **grava** no banco; veja a seção abaixo) |
 
 ## Como usar (cada integrante, uma vez)
 
@@ -23,7 +24,21 @@ não alteram nada, então não há como estragar o banco.
 
 Pode **ler** as tabelas e chamar as funções de busca. **Não pode** inserir, alterar, apagar nem esvaziar (o esquema retira esses
 privilégios e o RLS só tem política de leitura). Por isso ela pode circular no grupo; mesmo assim, não a publique em lugar aberto.
-**Nunca** use no Colab a senha do banco nem o `DATABASE_URL`: esses dão escrita.
+**Nunca** use nos notebooks `1` e `2` a senha do banco, o `DATABASE_URL` nem a Secret key: esses dão escrita.
+Só o `3_pipeline` os usa, e de propósito.
+
+## Processar PDFs novos (`3_pipeline.ipynb`)
+
+1. **Soltar o PDF.** No site do Supabase: *Storage → pdfs → nao_lido* → arrastar os PDFs.
+2. **Abrir o `3_pipeline` no Colab** e criar **4 segredos** (instruções dentro do notebook): `GITHUB_TOKEN`
+   (token só de leitura, fine-grained, só este repositório), `SUPABASE_URL`, `SUPABASE_SECRET_KEY` e `DATABASE_URL`.
+3. **Executar tudo.** Ele baixa, registra (recusa duplicado), converte, separa, gera vetores e grava no banco. O PDF vai para
+   `lido/` ou `erro/<tipo>/`. As falhas ficam na tabela `falhas` para revisão manual.
+
+**Só uma pessoa por vez.** Gravar patentes diferentes ao mesmo tempo não dá conflito, mas duas pessoas pegando o **mesmo** PDF
+trabalham à toa. **Este notebook usa chaves de escrita:** o `GITHUB_TOKEN` não precisa (nem deve) ter escrita, e nenhuma chave
+vai para o notebook, para prints ou para mensagens. Se a sessão cair no meio, rode de novo: o passo 8 completa o que ficou
+registrado e sem vetores.
 
 ## Preciso das funções de busca no banco
 

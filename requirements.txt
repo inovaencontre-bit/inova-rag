@@ -10,6 +10,7 @@ psycopg[binary]>=3.2          # testado: 3.3.9
 numpy>=1.26                   # testado: 2.4.6
 pandas>=2.2                   # testado: 3.0.3
 python-dotenv>=1.0            # lê o arquivo .env (senhas ficam fora do código)
+requests>=2.31                # fala com o Supabase Storage (src/armazenamento.py)
 
 # ---- Notebooks e gráficos
 matplotlib>=3.8               # testado: 3.10.9
