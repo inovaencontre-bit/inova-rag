@@ -168,6 +168,11 @@ class PgConexao:
         with self._con.cursor() as cur:
             cur.executemany(self._traduzir(sql), linhas)
 
+    def executar_script(self, sql: str):
+        """Roda um arquivo SQL inteiro (vários comandos) e confirma. Só PostgreSQL; usado para criar tabelas de sql/."""
+        self._con.execute(sql)
+        self._con.commit()
+
     def commit(self):
         self._con.commit()
 
