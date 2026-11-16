@@ -106,6 +106,31 @@ def _fabrica_linha(cursor):
     return lambda valores: Linha(nomes, valores)
 
 
+def limpar_url(url: str) -> str:
+    """Conserta erros comuns ao colar o DATABASE_URL: espaços, aspas, 'DATABASE_URL=' na frente e o 'postgresql:' que some."""
+    import re
+    u = url.strip().strip("\"'").strip()
+    u = re.sub(r"^DATABASE_URL\s*=\s*", "", u, flags=re.I).strip().strip("\"'").strip()
+    u = re.sub(r"^=+", "", u).strip()                  # '=' sobrando (DATABASE_URL==postgresql://...)
+    if u.startswith("//"):
+        u = "postgresql:" + u
+    return u
+
+
+def sem_senha(texto: str, url: str) -> str:
+    """Troca a senha do endereço por *** em qualquer texto (mensagens de erro, logs)."""
+    from urllib.parse import unquote, urlsplit
+    try:
+        senha = urlsplit(url).password or ""
+    except ValueError:
+        senha = ""
+    for s in {senha, unquote(senha)}:
+        if len(s) >= 3:
+            texto = texto.replace(s, "***")
+    import re
+    return re.sub(r"(//[^:/@\s]+):[^@\s]+@", r"\1:***@", texto)      # rede de segurança: qualquer 'usuario:senha@'
+
+
 class PgConexao:
     """Conexão PostgreSQL com a mesma interface que as etapas usam no SQLite:
     execute/executemany com '?', 'with con:' (confirma ao sair, desfaz se der erro), commit(), close().
@@ -114,7 +139,11 @@ class PgConexao:
 
     def __init__(self, url: str, schema: str = "public"):
         import psycopg
-        self._con = psycopg.connect(url, connect_timeout=30, row_factory=_fabrica_linha)
+        url = limpar_url(url)
+        try:
+            self._con = psycopg.connect(url, connect_timeout=30, row_factory=_fabrica_linha)
+        except psycopg.Error as e:        # as mensagens do psycopg trazem o endereço COM a senha: nunca deixar vazar
+            raise RuntimeError(sem_senha(str(e), url)) from None
         self.schema = schema
         self._con.execute(f'SET search_path = "{schema}", extensions, public')
         self._con.commit()
