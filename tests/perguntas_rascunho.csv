@@ -1,0 +1,11 @@
+pergunta,pedido_esperado,observacao
+tratamento de câncer de mama,BR1020230044891,mesmas palavras do texto
+remédio contra tumor,BR1020230044891,sinônimos leigos (texto diz antitumoral/câncer)
+extrair óleo do café,BR1020230207480,palavras próximas do título
+trem que flutua com ímãs,BR1020220205353,leigo: texto diz levitação magnética / magnetos
+gerar energia com a correnteza de um rio,BR1020220152829,leigo: texto diz fluxo de fluido / escoamento
+asa que muda de formato,BR1020220246424,leigo: texto diz asa mutável
+proteger aparelho de apneia do sono contra vírus,BR1020200248588,leigo: texto diz autoCPAP / filtro viral
+simular rocha de reservatório de petróleo em um chip,BR1020240232151,leigo: texto diz microfluídico / meio poroso
+energia eólica conectada à rede elétrica,BR1020240274890,termos técnicos comuns
+veículo com esteiras para terreno difícil,BR1020200130811,leigo: texto diz esteira de tração / veículo híbrido
