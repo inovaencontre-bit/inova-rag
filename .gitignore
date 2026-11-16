@@ -16,6 +16,13 @@ __pycache__/
 .claude/settings.local.json
 **/.claude/settings.local.json
 
+# Notebooks executados localmente (têm saídas com caminhos do seu computador): ficam só com você
+notebooks/_com_saidas/
+
+# Ambiente virtual do Python
+.venv/
+venv/
+
 # Sistema
 .DS_Store
 Thumbs.db

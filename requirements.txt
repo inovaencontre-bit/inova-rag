@@ -1,0 +1,33 @@
+# INOVA-RAG: dependências completas (pipeline de dados + notebooks + busca).
+# Instalar:   python -m pip install -r requirements.txt
+#
+# Os mínimos abaixo vêm das versões em que o código foi desenvolvido e testado (16/11/2026, Windows,
+# Python 3.14). Em outras versões do Python não foi testado: se algo quebrar, avise o grupo.
+# Para só consultar e fazer perguntas (sem processar PDFs), use requirements-leitura.txt.
+
+# ---- Banco de dados (Supabase / PostgreSQL) e dados
+psycopg[binary]>=3.2          # testado: 3.3.9
+numpy>=1.26                   # testado: 2.4.6
+pandas>=2.2                   # testado: 3.0.3
+python-dotenv>=1.0            # lê o arquivo .env (senhas ficam fora do código)
+
+# ---- Notebooks e gráficos
+matplotlib>=3.8               # testado: 3.10.9
+nbformat>=5.9                 # gera os notebooks a partir dos programas gerar_*.py
+ipykernel>=6.29               # roda notebooks no VS Code / Jupyter
+pillow>=10.0
+
+# ---- PDF → texto (etapa 2) — só quem vai processar PDFs precisa destes
+pymupdf>=1.24.3               # testado: 2.1
+pymupdf4llm>=2.1              # testado: 2.1
+docling>=2.150                # testado: 2.150.1 (pesado: puxa o PyTorch e baixa modelos)
+
+# ---- Vetores / busca por significado (etapa 7)
+# IMPORTANTE (Windows + Python 3.14): "import torch" antes de "import sklearn" derruba o Python.
+# O código já importa o sklearn primeiro. Por isso o scikit-learn precisa estar instalado.
+scikit-learn>=1.3             # testado: 1.9.1
+sentence-transformers>=3.0    # testado: 6.3.0 (usa o modelo BAAI/bge-m3, ~2 GB na primeira vez)
+torch>=2.2                    # com placa NVIDIA, instale a versão com CUDA (veja pytorch.org). Testado: 2.14
+
+# ---- Só para gerar o PDF explicativo (docs/gerar_explicacao.py)
+reportlab>=4.0                # testado: 4.5.1
