@@ -7,6 +7,7 @@ não alteram nada, então não há como estragar o banco.
 |---|---|
 | `1_explorar.ipynb` | Contagens, lista de patentes, uma patente por dentro, gráficos dos trechos, falhas |
 | `2_buscar.ipynb` | Escrever uma pergunta e ver as patentes (palavras, significado ou híbrida), com **reranker** opcional e uma célula que **mede** se ele ajuda (use a GPU T4) |
+| `4_perguntar.ipynb` | **O caminho completo**: pergunta → busca → reranker → **Claude** escreve a resposta citando `[n]` → conferência das citações. O prompt do Claude mora na seção 3. Usa a API do Claude (paga) só se você criar o segredo `ANTHROPIC_API_KEY`; sem ele usa um texto de teste. Também ajuda a calibrar o "nada encontrado" |
 | `3_pipeline.ipynb` | **Processar PDFs novos** (⚠️ este **grava** no banco; veja a seção abaixo) |
 
 ## Como usar (cada integrante, uma vez)
