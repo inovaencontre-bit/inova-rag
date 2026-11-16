@@ -42,7 +42,8 @@ async def ciclo_de_vida(_app):
 
 
 app = FastAPI(title="INOVA-RAG", lifespan=ciclo_de_vida)
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+# Só páginas locais (localhost / 127.0.0.1, qualquer porta: o Vite pula para 5174 se a 5173 estiver ocupada).
+app.add_middleware(CORSMiddleware, allow_origin_regex=r"http://(localhost|127\.0\.0\.1):\d+",
                    allow_methods=["*"], allow_headers=["*"])
 
 
@@ -131,6 +132,12 @@ def ask(corpo: Pergunta):
     # Função síncrona: o FastAPI a roda em thread; se o cliente fechar a conexão, o gerador é fechado
     # e a chamada ao LLM é interrompida.
     return StreamingResponse(fluxo(corpo.question), media_type="text/event-stream")
+
+
+@app.get("/conversations")
+def conversas():
+    # Ainda sem histórico guardado: lista vazia (sem isso o front mostra "Não foi possível carregar o histórico").
+    return []
 
 
 @app.get("/health")

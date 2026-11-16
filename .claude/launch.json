@@ -6,6 +6,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["--prefix", "frontend/encontra-prototipo", "run", "dev"],
       "port": 5173
+    },
+    {
+      "name": "inova-api",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-c", "import os; os.environ.setdefault('INOVA_LLM', 'falso'); import sklearn, uvicorn; uvicorn.run('api:app', app_dir='src', port=8000)"],
+      "port": 8000
     }
   ]
 }
