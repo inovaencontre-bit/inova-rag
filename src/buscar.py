@@ -47,6 +47,9 @@ def rank_palavras(con, consulta: str, k: int) -> list[tuple[int, float, str]]:
     ts = termos(consulta)
     if not ts:
         return []
+    if db.eh_postgres(con):       # índice de palavras do PostgreSQL (sql/leitura_funcoes.sql); radicaliza e ignora acentos
+        rows = con.execute("SELECT chunk_id, nota FROM buscar_palavras(?, ?)", (list(dict.fromkeys(ts)), k)).fetchall()
+        return [(r["chunk_id"], r["nota"], "") for r in rows]     # sem trecho marcado: buscar() usa o início do texto
     rows = con.execute(
         f"""SELECT rowid AS id, -bm25(chunks_fts, {PESO_TEXTO}, {PESO_CABECALHO}) AS nota,
                    snippet(chunks_fts, 0, '[', ']', ' … ', 24) AS trecho

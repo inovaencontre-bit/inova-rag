@@ -184,7 +184,7 @@ def gravar(con, pedido: str, conversor: str, caminho_md: str, s: Secoes) -> None
             con.execute("INSERT INTO secoes (pedido, tipo, texto, conversor) VALUES (?,?,?,?)",
                         (pedido, "reivindicacoes", todas, conversor))
             con.executemany("INSERT INTO reivindicacoes (pedido, numero, texto, independente, conversor) VALUES (?,?,?,?,?)",
-                            [(pedido, n, t, int(ind), conversor) for n, t, ind in s.reivindicacoes])
+                            [(pedido, n, t, bool(ind), conversor) for n, t, ind in s.reivindicacoes])
         con.executemany("INSERT INTO falhas (pedido, etapa, erro, data) VALUES (?,?,?,?)",
                         [(pedido, ETAPA, f, db.agora()) for f in s.falhas])
         con.execute("UPDATE patentes SET md_path = ? WHERE pedido = ?", (caminho_md, pedido))

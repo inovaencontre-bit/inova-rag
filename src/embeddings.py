@@ -13,6 +13,7 @@ import hashlib
 import numpy as np
 import sklearn  # noqa: F401  -- IMPORTANTE: precisa vir ANTES de torch neste ambiente (Windows + Python 3.14).
 #                              "import torch" seguido de "import sklearn" derruba o Python (access violation).
+import db
 
 MODELOS = {"bge-m3": "BAAI/bge-m3"}
 MODELO_PADRAO = "bge-m3"
@@ -62,9 +63,7 @@ def gerar(con, modelo: str = MODELO_PADRAO, lote: int = 8) -> tuple[int, int]:
         bloco = pendentes[i:i + 64]
         vetores = codificar([t for _, t in bloco], modelo, lote)
         with con:
-            con.executemany(
-                "INSERT OR REPLACE INTO embeddings (chunk_id, modelo, dim, vetor, texto_hash) VALUES (?,?,?,?,?)",
-                [(cid, modelo, int(v.shape[0]), v.tobytes(), _hash(t)) for (cid, t), v in zip(bloco, vetores)])
+            db.gravar_vetores(con, modelo, [(cid, int(v.shape[0]), v, _hash(t)) for (cid, t), v in zip(bloco, vetores)])
     _matrizes.pop(modelo, None)
     return len(pendentes), len(existentes) - sum(1 for cid, _ in pendentes if cid in existentes)
 
@@ -74,9 +73,7 @@ def matriz(con, modelo: str = MODELO_PADRAO) -> tuple[np.ndarray, np.ndarray]:
     n = con.execute("SELECT COUNT(*), COALESCE(MAX(chunk_id), 0) FROM embeddings WHERE modelo = ?", (modelo,)).fetchone()
     chave = (n[0], n[1])
     if modelo not in _matrizes or _matrizes[modelo][0] != chave:
-        rows = con.execute("SELECT chunk_id, vetor FROM embeddings WHERE modelo = ? ORDER BY chunk_id", (modelo,)).fetchall()
-        ids = np.array([r["chunk_id"] for r in rows], dtype=np.int64)
-        m = np.vstack([np.frombuffer(r["vetor"], dtype=np.float32) for r in rows]) if rows else np.zeros((0, 1), np.float32)
+        ids, m = db.ler_vetores(con, modelo)
         _matrizes[modelo] = (chave, ids, m)
     return _matrizes[modelo][1], _matrizes[modelo][2]
 
@@ -91,10 +88,13 @@ def em_dia(con, modelo: str = MODELO_PADRAO) -> bool:
 
 def mais_parecidos(con, consulta: str, modelo: str = MODELO_PADRAO, k: int = 60) -> list[tuple[int, float]]:
     """[(chunk_id, semelhança de 0 a 1)] dos k trechos mais parecidos com a pergunta."""
+    q = codificar([consulta], modelo)[0]
+    if db.eh_postgres(con):       # a conta é feita no servidor, com o índice HNSW (sql/leitura_funcoes.sql)
+        rows = con.execute("SELECT chunk_id, nota FROM buscar_vetor(?::vector, ?, ?)", (db._vetor_texto(q), k, modelo)).fetchall()
+        return [(int(r["chunk_id"]), float(r["nota"])) for r in rows]
     ids, m = matriz(con, modelo)
     if len(ids) == 0:
         return []
-    q = codificar([consulta], modelo)[0]
     notas = m @ q
     ordem = np.argsort(-notas)[:k]
     return [(int(ids[i]), float(notas[i])) for i in ordem]

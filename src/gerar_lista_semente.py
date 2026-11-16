@@ -7,6 +7,7 @@ Substituível pela lista oficial da InovaUFRJ quando ela chegar.
 """
 import csv
 import hashlib
+import os
 import re
 import shutil
 import sys
@@ -88,15 +89,94 @@ def sha256_arquivo(pdf: Path) -> str:
     return h.hexdigest()
 
 
+def usa_banco() -> bool:
+    """Registro no banco (INOVA_BANCO=supabase, tabela patentes) em vez do lista_semente.csv."""
+    return os.environ.get("INOVA_BANCO", "sqlite").strip().lower() == "supabase"
+
+
+def _vazio_none(v):
+    return v or None
+
+
 def ler_lista() -> list[dict]:
+    """Os registros: do CSV (padrão) ou da tabela patentes (INOVA_BANCO=supabase). Valores sempre texto ('' se vazio)."""
+    if usa_banco():
+        import db
+        con = db.conectar()
+        try:
+            rows = con.execute("SELECT " + ", ".join(COLUNAS) + " FROM patentes ORDER BY pedido").fetchall()
+        finally:
+            con.close()
+        return [{k: ("" if v is None else str(v)) for k, v in zip(r.keys(), r)} for r in rows]
     if not SAIDA.exists():
         return []
     with open(SAIDA, newline="", encoding="utf-8-sig") as f:
         return list(csv.DictReader(f))
 
 
+def gravar_registro(novas: list[tuple[Path, dict]]) -> list[bool]:
+    """Acrescenta as linhas ao registro. Devolve, para cada uma, se ENTROU (False = já existia: perdeu a corrida
+    para outro registro do mesmo sha256/pedido). No CSV só acrescenta no fim; nunca reescreve."""
+    if usa_banco():
+        import db
+        con = db.conectar()
+        entrou = []
+        try:
+            for _, l in novas:
+                cur = con.execute(
+                    "INSERT INTO patentes (pedido, pedido_original, titulo, data_deposito, data_publicacao, ipc, titulares, "
+                    "inventores, pdf, em_lista_semente, sha256, data_registro) VALUES (?,?,?,?,?,?,?,?,?,?,?,?) "
+                    "ON CONFLICT DO NOTHING",
+                    (l["pedido"], l["pedido_original"], l["titulo"], _vazio_none(l["data_deposito"]),
+                     _vazio_none(l["data_publicacao"]), l["ipc"], l["titulares"], l["inventores"], l["pdf"],
+                     True, l["sha256"], l["data_registro"]))
+                con.commit()                     # confirma uma a uma: o que entrou fica, mesmo se a próxima falhar
+                entrou.append(cur.rowcount == 1)
+        finally:
+            con.close()
+        return entrou
+    existe = SAIDA.exists()
+    with open(SAIDA, "a", newline="", encoding="utf-8" if existe else "utf-8-sig") as f:
+        w = csv.DictWriter(f, fieldnames=COLUNAS, extrasaction="ignore")
+        if not existe:
+            w.writeheader()
+        w.writerows(l for _, l in novas)
+    return [True] * len(novas)
+
+
+def importar_csv_para_banco() -> int:
+    """Uma vez só: copia os campos de registro do lista_semente.csv para a tabela patentes (INOVA_BANCO=supabase).
+    Não apaga nada: só preenche/atualiza os campos de registro das patentes que já existem ou cria as que faltam."""
+    if not usa_banco():
+        raise SystemExit("Defina INOVA_BANCO=supabase antes de importar o CSV.")
+    import db
+    linhas = []
+    if SAIDA.exists():
+        with open(SAIDA, newline="", encoding="utf-8-sig") as f:
+            linhas = list(csv.DictReader(f))
+    con = db.conectar()
+    try:
+        for l in linhas:
+            con.execute(
+                "INSERT INTO patentes (pedido, pedido_original, titulo, data_deposito, data_publicacao, ipc, titulares, "
+                "inventores, pdf, em_lista_semente, sha256, data_registro) VALUES (?,?,?,?,?,?,?,?,?,?,?,?) "
+                "ON CONFLICT (pedido) DO UPDATE SET pedido_original = excluded.pedido_original, "
+                "data_publicacao = excluded.data_publicacao, inventores = excluded.inventores, pdf = excluded.pdf, "
+                "sha256 = COALESCE(patentes.sha256, excluded.sha256), "
+                "data_registro = COALESCE(patentes.data_registro, excluded.data_registro)",
+                (l["pedido"], l.get("pedido_original"), l["titulo"], _vazio_none(l["data_deposito"]),
+                 _vazio_none(l.get("data_publicacao")), l["ipc"], l["titulares"], l.get("inventores"), l["pdf"],
+                 bool(int(l.get("em_lista_semente") or 1)), _vazio_none(l.get("sha256")), _vazio_none(l.get("data_registro"))))
+        con.commit()
+    finally:
+        con.close()
+    return len(linhas)
+
+
 def migrar_lista() -> None:
     """Lista antiga (sem sha256): calcula o hash a partir do PDF já guardado em pdf_lido."""
+    if usa_banco():
+        return
     linhas = ler_lista()
     if not linhas or "sha256" in linhas[0]:
         return
@@ -195,19 +275,21 @@ def main() -> int:
         hashes.add(h)
         pedidos.add(linha["pedido"])
 
+    registradas = 0
     if novas:
-        existe = SAIDA.exists()
-        # Acrescenta no fim; nunca reescreve o que já está na lista.
-        with open(SAIDA, "a", newline="", encoding="utf-8" if existe else "utf-8-sig") as f:
-            w = csv.DictWriter(f, fieldnames=COLUNAS, extrasaction="ignore")
-            if not existe:
-                w.writeheader()
-            w.writerows(l for _, l in novas)
-        for pdf, l in novas:  # só move depois de gravar na lista
-            shutil.move(str(pdf), str(PASTA_LIDO / pdf.name))
-            print(f"  NOVO           {l['pedido']:<18} {l['titulo'][:50]}")
-    print(f"{len(novas)} registrada(s), {len(pdfs) - len(novas)} não registrada(s).")
+        entrou = gravar_registro(novas)
+        for (pdf, l), ok in zip(novas, entrou):  # só move depois de gravar no registro
+            if ok:
+                shutil.move(str(pdf), str(PASTA_LIDO / pdf.name))
+                print(f"  NOVO           {l['pedido']:<18} {l['titulo'][:50]}")
+                registradas += 1
+            else:                                # outra pessoa registrou o mesmo arquivo/pedido no meio tempo
+                destino = mandar_para_erro(pdf, ["ja_registrado"])
+                print(f"  ERRO           {pdf.name}: ja_registrado -> {destino.parent.name}/")
+    print(f"{registradas} registrada(s), {len(pdfs) - registradas} não registrada(s).")
 
+    if usa_banco():        # o registro é o banco, compartilhado: a pasta local só tem os PDFs desta sessão
+        return 0
     c = verificar_consistencia()
     if c["sem_registro"] or c["sem_arquivo"] or c["copias_repetidas"]:
         print("ATENÇÃO - lista e pasta não batem:", {k: v for k, v in c.items() if v and k not in ("registrados", "guardados")})
@@ -215,4 +297,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    if "--importar-csv" in sys.argv:       # uma vez, ao passar do CSV para o banco (INOVA_BANCO=supabase)
+        print(f"{importar_csv_para_banco()} linha(s) do CSV copiadas para a tabela patentes.")
+        sys.exit(0)
     sys.exit(main())

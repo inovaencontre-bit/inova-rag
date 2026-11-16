@@ -27,6 +27,8 @@ CREATE VIRTUAL TABLE IF NOT EXISTS chunks_fts USING fts5(
 
 
 def reconstruir_fts(con) -> int:
+    if db.eh_postgres(con):      # no PostgreSQL o índice é a coluna chunks.fts, gerada sozinha: nada a reconstruir
+        return con.execute("SELECT COUNT(*) FROM chunks").fetchone()[0]
     con.executescript(ESQUEMA_FTS)
     with con:
         con.execute("INSERT INTO chunks_fts(chunks_fts) VALUES ('rebuild')")
@@ -35,8 +37,10 @@ def reconstruir_fts(con) -> int:
 
 def indice_em_dia(con) -> bool:
     """O índice de palavras cobre exatamente os trechos atuais? (falso se a etapa 5 rodou depois da 7)."""
+    if db.eh_postgres(con):
+        return True
     try:
-        ids_fts = {r[0] for r in con.execute("SELECT rowid FROM chunks_fts")}
+        ids_fts ={r[0] for r in con.execute("SELECT rowid FROM chunks_fts")}
     except Exception:
         return False
     return ids_fts == {r[0] for r in con.execute("SELECT id FROM chunks")}
