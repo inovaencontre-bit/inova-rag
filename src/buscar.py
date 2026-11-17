@@ -63,7 +63,8 @@ def rank_vetor(con, consulta: str, k: int, modelo: str | None = None) -> list[tu
 
 
 def buscar(con, consulta: str, modo: str = "hibrida", n_patentes: int = 5, trechos_por_patente: int = 2,
-           k_trechos: int = 60, modelo: str | None = None, completo: bool = False) -> list[dict]:
+           k_trechos: int = 60, modelo: str | None = None, completo: bool = False,
+           rerank: bool = False, n_candidatos: int = 30) -> list[dict]:
     """Patentes mais relevantes: [{pedido, titulo, score, trechos: [{secao, texto}]}]. Score maior = melhor.
 
     completo=True (usado pela API/LLM): cada trecho traz o texto INTEIRO em 'texto', a frase achada em 'destaque'
@@ -87,10 +88,17 @@ def buscar(con, consulta: str, modo: str = "hibrida", n_patentes: int = 5, trech
         return []
 
     ids = sorted(notas, key=notas.get, reverse=True)
+    if rerank:
+        ids = ids[:n_candidatos]          # o reranker é lento: só os melhores da busca passam por ele
     marcas = ",".join("?" * len(ids))
     info = {r["id"]: r for r in con.execute(
         f"""SELECT c.id, c.pedido, c.cabecalho, c.texto, p.titulo FROM chunks c JOIN patentes p ON p.pedido = c.pedido
             WHERE c.id IN ({marcas})""", ids)}
+    if rerank:
+        import reranker                   # import tardio: carregar o modelo é lento e só vale quando o rerank está ligado
+        ids = [c for c in ids if c in info]
+        notas = dict(zip(ids, reranker.notas(consulta, [(info[c]["cabecalho"], info[c]["texto"]) for c in ids])))
+        ids = sorted(ids, key=notas.get, reverse=True)    # a nota passa a ser a do reranker (outra escala que a da busca)
     por_patente: dict[str, dict] = {}
     for cid in ids:                                   # já em ordem: o 1º trecho de cada patente é o melhor dela
         r = info.get(cid)

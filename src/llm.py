@@ -8,6 +8,7 @@ Modos (variável INOVA_LLM no .env ou no ambiente):
   falso           : sem rede e sem custo; devolve um texto fixo citando as fontes. Serve para testar o resto.
 Modelo: INOVA_LLM_MODELO (padrão claude-haiku-5-5).
 """
+import json
 import os
 import re
 import time
@@ -24,14 +25,44 @@ MAX_TOKENS = 4000
 VAR_PROMPT_RESPOSTA = "INOVA_PROMPT_RESPOSTA"
 
 
+NOTEBOOK_PROMPT = Path(__file__).resolve().parents[1] / "colab" / "4_perguntar.ipynb"
+
+
+def _ler_do_notebook() -> tuple[str, str] | None:
+    """(prompt, versão) da seção 3 do notebook colab/4_perguntar.ipynb, lidos do arquivo do repositório."""
+    try:
+        celulas = json.loads(NOTEBOOK_PROMPT.read_text(encoding="utf-8"))["cells"]
+    except (OSError, ValueError, KeyError):
+        return None
+    for celula in celulas:
+        fonte = "".join(celula.get("source", [])) if celula.get("cell_type") == "code" else ""
+        achou = re.search(r'PROMPT_RESPOSTA = """(.*?)"""', fonte, re.S)
+        if achou:
+            versao = re.search(r'VERSAO_PROMPT_RESPOSTA = "(.*?)"', fonte)
+            return achou.group(1).strip(), (versao.group(1) if versao else "?")
+    return None
+
+
 def prompt_da_resposta() -> str:
-    """O prompt NÃO mora aqui: a única fonte é a seção 3 do colab/4_perguntar.ipynb. Quem roda o backend localmente
-    com o Claude real precisa colocar o texto dele na variável INOVA_PROMPT_RESPOSTA. Sem ela, para (não há prompt "reserva")."""
+    """O prompt NÃO é escrito aqui: a única fonte é a seção 3 do colab/4_perguntar.ipynb, que este programa lê do
+    arquivo do repositório (então editar o notebook e salvar no GitHub muda o backend). A variável INOVA_PROMPT_RESPOSTA,
+    se existir, tem prioridade (para testar um texto sem mexer no notebook). Sem nenhum dos dois, para."""
     texto = (os.environ.get(VAR_PROMPT_RESPOSTA) or "").strip()
-    if not texto:
-        raise RuntimeError(f"O prompt da resposta não foi definido. Ele mora na seção 3 do colab/4_perguntar.ipynb; "
-                           f"copie o texto para a variável {VAR_PROMPT_RESPOSTA} (ou use INOVA_LLM=falso).")
-    return texto
+    if texto:
+        return texto
+    do_notebook = _ler_do_notebook()
+    if not do_notebook:
+        raise RuntimeError(f"Não achei o prompt da resposta em {NOTEBOOK_PROMPT.name} (seção 3). Defina a variável "
+                           f"{VAR_PROMPT_RESPOSTA} ou use INOVA_LLM=falso.")
+    return do_notebook[0]
+
+
+def versao_do_prompt() -> str:
+    """Versão do prompt em uso (para os logs): 'ambiente' se veio da variável, senão a do notebook."""
+    if (os.environ.get(VAR_PROMPT_RESPOSTA) or "").strip():
+        return "ambiente"
+    do_notebook = _ler_do_notebook()
+    return do_notebook[1] if do_notebook else "?"
 
 
 def montar_mensagem(pergunta: str, fontes: list[dict]) -> str:

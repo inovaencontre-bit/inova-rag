@@ -33,6 +33,13 @@ async def ciclo_de_vida(_app):
     if os.environ.get("INOVA_PRECARREGAR", "1") != "0":
         import embeddings
         embeddings.carregar()
+        if recuperar.RERANK:
+            try:
+                import reranker
+                reranker.carregar()
+            except Exception:       # sem o reranker (download falhou, memória da GPU...) a busca segue sem ele
+                log.exception("Reranker não carregou: seguindo sem ele")
+                recuperar.RERANK = False
     con = db.conectar()
     try:
         _estado["n_patentes"] = con.execute("SELECT COUNT(*) FROM patentes").fetchone()[0]
@@ -142,4 +149,5 @@ def conversas():
 
 @app.get("/health")
 def health():
-    return {"ok": True, "patentes": _estado["n_patentes"], "llm": os.environ.get("INOVA_LLM", "claude")}
+    return {"ok": True, "patentes": _estado["n_patentes"], "llm": os.environ.get("INOVA_LLM", "claude"),
+            "rerank": recuperar.RERANK, "nota_minima": recuperar.NOTA_MINIMA}

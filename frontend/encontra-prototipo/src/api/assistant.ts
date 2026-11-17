@@ -11,6 +11,9 @@ import type { ActiveFilter, AssistantResponse, Citation, PatentDetails, Source }
 
 const API_URL = import.meta.env.VITE_API_URL?.replace(/\/$/, '');
 
+/** true = dados fictícios (sem backend). Com backend real, o selo "patentes fictícias" não se aplica. */
+export const USING_MOCK = !API_URL;
+
 // ── Tipos do contrato ────────────────────────────────────────────────────────
 
 export type RetrievalStep = 1 | 2 | 3;

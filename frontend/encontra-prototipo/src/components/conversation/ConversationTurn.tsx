@@ -47,7 +47,8 @@ export function ConversationTurn({
           step={turn.step}
           patentCount={turn.patentCount}
           done={status === 'done'}
-          usedCount={result?.patents.length}
+          // Sem cartões de patente (o backend ainda manda patents vazio), conta as patentes distintas das fontes.
+          usedCount={result ? result.patents.length || new Set(result.sources.map((s) => s.patentNumber)).size : undefined}
           expanded={turn.stepsOpen}
           onToggle={onToggleSteps}
         />

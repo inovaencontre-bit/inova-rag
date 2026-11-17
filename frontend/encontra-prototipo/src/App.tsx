@@ -13,7 +13,7 @@ import { Skeleton } from './components/ui/Skeleton';
 import { Toast, type ToastData } from './components/ui/Toast';
 import {
   askAssistant, deleteConversation, getConversation, getPatentDetails, isAbortError, listConversations,
-  renameConversation as apiRename, type ConversationSummary,
+  renameConversation as apiRename, type ConversationSummary, USING_MOCK,
 } from './api/assistant';
 import { GROUP_ORDER, groupOf } from './lib/history';
 import type { ActiveFilter, PatentDetails } from './types';
@@ -324,7 +324,7 @@ function Workspace() {
       >
         <header className="flex items-center justify-between gap-4 border-b border-border-default bg-bg-surface px-6 py-3">
           <h1 className="truncate text-sm font-bold">{current?.title ?? 'Nova conversa'}</h1>
-          <SampleDataBadge />
+          {USING_MOCK && <SampleDataBadge />}
         </header>
 
         <div ref={scroller} className="flex-1 overflow-y-auto px-6 pt-8">
