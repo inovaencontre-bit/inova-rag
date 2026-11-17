@@ -708,7 +708,7 @@ if "servidor" in globals() and servidor.poll() is None:
 env = dict(os.environ, INOVA_FRONT_DIST="/content/inova-rag/frontend/encontra-prototipo/dist", INOVA_RERANK=RERANK)
 registro = open("/content/api.log", "w")
 servidor = subprocess.Popen(
-    [sys.executable, "-c", "import sklearn, uvicorn; uvicorn.run('api:app', app_dir='src', host='127.0.0.1', port=8000)"],
+    [sys.executable, "-c", "import sklearn, uvicorn; uvicorn.run('api:app', app_dir='src', host='0.0.0.0', port=8000)"],
     cwd="/content/inova-rag", env=env, stdout=registro, stderr=subprocess.STDOUT)
 
 inicio = time.time()
@@ -738,9 +738,27 @@ output.serve_kernel_port_as_iframe(8000, height=850)
 # Alternativa: abrir numa aba própria
 output.serve_kernel_port_as_window(8000)
 '''),
-        md("## 7. Se algo der errado\nMostra o fim do registro do servidor (nunca imprime as chaves)."),
+        md("""
+## 7. Diagnóstico (se a interface não abrir, ou der erro 500)
+Testa o servidor **por dentro** do Colab e mostra o fim do registro (nunca imprime as chaves). Como ler:
+- se aqui tudo dá **HTTP 200**, o servidor está bem e o problema está no caminho do link do Colab (tente a célula "aba própria", ou outro navegador logado na **mesma** conta do Google do Colab);
+- se alguma rota falhar ou der 500, o registro abaixo mostra o motivo: me mande esse texto.
+"""),
         code('''
-!tail -n 40 /content/api.log
+import os
+import requests
+
+print("Servidor vivo?", servidor.poll() is None)
+print("Pasta da tela existe?", os.path.isdir("/content/inova-rag/frontend/encontra-prototipo/dist"))
+for base in ["http://127.0.0.1:8000", "http://localhost:8000"]:
+    for rota in ["/health", "/", "/conversations"]:
+        try:
+            r = requests.get(base + rota, timeout=5)
+            print(f"{base}{rota:15} -> HTTP {r.status_code}  {r.headers.get('content-type', '')[:28]}  {len(r.content)} bytes")
+        except Exception as e:
+            print(f"{base}{rota:15} -> FALHOU: {type(e).__name__}")
+print("\\nFim do registro do servidor:")
+!tail -n 25 /content/api.log
 '''),
         md("## 8. Desligar o servidor\nRode quando terminar, para liberar a GPU."),
         code('''
