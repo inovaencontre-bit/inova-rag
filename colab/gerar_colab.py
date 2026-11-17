@@ -609,6 +609,151 @@ notas.sort_values("nota do 1º", ascending=False).round(3)
     ]
 
 
+def interface():
+    return [
+        md("""
+# INOVA-RAG — Abrir a interface (Encontra) no Colab
+
+⚠️ **Experimento.** Este notebook sobe, **dentro do Colab**, o backend (`src/api.py`) e a tela (Encontra) e abre a interface numa aba.
+É o mesmo que roda no seu computador, só que na máquina do Colab (com GPU). **Não** serve para uso contínuo: a sessão cai em algumas horas,
+o endereço muda a cada sessão e só funciona na conta do Google de quem rodou.
+
+O que ele faz, em ordem: baixa o código (repositório privado) → instala as ferramentas → monta a tela → liga o servidor → mostra a interface.
+
+**Antes de rodar (uma vez):** crie os segredos (ícone 🔑 à esquerda, com "Acesso ao notebook" ligado):
+
+| Nome | Para quê |
+|---|---|
+| `GITHUB_TOKEN` | baixar o código (token **só de leitura**, só deste repositório; o mesmo do notebook 3) |
+| `DATABASE_URL` | o servidor lê as patentes no Supabase (o mesmo do notebook 3) |
+| `ANTHROPIC_API_KEY` | *opcional*: sem ela, as respostas são um texto de teste, sem custo |
+
+⚠️ O `DATABASE_URL` dá **poder de escrita** no banco. O servidor só faz leituras (`SELECT`), mas a chave é a mesma: não a coloque em lugar nenhum além dos Secrets.
+
+Escolha a **GPU T4** (*Ambiente de execução → Alterar tipo*): o BGE-M3 e o reranker ficam bem mais rápidos. A primeira subida baixa uns 4 GB e leva alguns minutos.
+Na tela de login, use **qualquer e-mail e qualquer senha**: é só uma tela de protótipo, não existe login de verdade.
+"""),
+        md("## 1. Segredos"),
+        code('''
+import os
+from google.colab import userdata
+
+faltam = []
+for nome in ["GITHUB_TOKEN", "DATABASE_URL"]:
+    try:
+        os.environ[nome] = userdata.get(nome)
+    except Exception:
+        faltam.append(nome)
+if faltam:
+    raise RuntimeError(f"Faltam segredos (ou sem 'Acesso ao notebook'): {', '.join(faltam)}. Veja as instruções acima.")
+os.environ["INOVA_BANCO"] = "supabase"           # o servidor lê do Supabase
+
+try:
+    os.environ["ANTHROPIC_API_KEY"] = userdata.get("ANTHROPIC_API_KEY")
+    os.environ.pop("INOVA_LLM", None)
+    print("ANTHROPIC_API_KEY ok: o Claude vai responder de verdade (gasta a API).")
+except Exception:
+    os.environ["INOVA_LLM"] = "falso"
+    print("Sem ANTHROPIC_API_KEY: as respostas serão um texto de teste, sem custo.")
+print("Segredos ok.")
+'''),
+        md("## 2. Baixar o código do projeto"),
+        code('''
+import base64, subprocess
+
+REPO = "https://github.com/inovaencontre-bit/inova-rag.git"
+PASTA = "/content/inova-rag"
+cab = base64.b64encode(f"x-access-token:{os.environ['GITHUB_TOKEN']}".encode()).decode()
+
+def git(*args):
+    r = subprocess.run(["git", "-c", f"http.extraHeader=Authorization: Basic {cab}", *args], capture_output=True, text=True)
+    if r.returncode:
+        raise RuntimeError("git falhou: " + r.stderr.replace(cab, "***")[:500])
+    return r.stdout
+
+if os.path.isdir(f"{PASTA}/.git"):
+    git("-C", PASTA, "pull", "--ff-only")
+else:
+    git("clone", "--depth", "1", REPO, PASTA)
+%cd /content/inova-rag
+!git log -1 --format="Código na versão: %h  %s"
+'''),
+        md("## 3. Instalar as ferramentas do servidor\nSó o necessário para as consultas (não instala o que processa PDFs)."),
+        code('''
+!pip install -q fastapi "uvicorn[standard]" "psycopg[binary]" python-dotenv pymupdf "sentence-transformers>=4.0" anthropic scikit-learn numpy requests
+'''),
+        md("## 4. Montar a tela (Node)\nCompila o front para o próprio servidor entregar. Com `VITE_API_URL=same-origin`, a tela usa o mesmo endereço do servidor como API."),
+        code('''
+%%bash
+cd /content/inova-rag/frontend/encontra-prototipo
+command -v node >/dev/null 2>&1 || { curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && apt-get install -y -qq nodejs; }
+echo "node $(node -v)"
+npm ci --no-audit --no-fund --loglevel=error
+VITE_API_URL=same-origin npm run build 2>&1 | tail -5
+ls dist
+'''),
+        md("""
+## 5. Ligar o servidor
+Roda em segundo plano e espera ficar pronto (carrega o BGE-M3 e o reranker: de 1 a 5 minutos na primeira vez).
+`RERANK = "0"` pula o reranker (sobe mais rápido e não baixa o modelo dele).
+"""),
+        code('''
+import subprocess, sys, time, requests
+
+RERANK = "1"          # "1" liga o reranker; "0" desliga
+
+if "servidor" in globals() and servidor.poll() is None:
+    servidor.terminate()
+    servidor.wait()
+env = dict(os.environ, INOVA_FRONT_DIST="/content/inova-rag/frontend/encontra-prototipo/dist", INOVA_RERANK=RERANK)
+registro = open("/content/api.log", "w")
+servidor = subprocess.Popen(
+    [sys.executable, "-c", "import sklearn, uvicorn; uvicorn.run('api:app', app_dir='src', host='127.0.0.1', port=8000)"],
+    cwd="/content/inova-rag", env=env, stdout=registro, stderr=subprocess.STDOUT)
+
+inicio = time.time()
+while time.time() - inicio < 900:
+    if servidor.poll() is not None:
+        raise RuntimeError("O servidor parou. Fim do registro:\\n" + open("/content/api.log").read()[-3000:])
+    try:
+        r = requests.get("http://127.0.0.1:8000/health", timeout=3)
+        if r.ok:
+            print(f"Servidor pronto em {time.time() - inicio:.0f} s:", r.json())
+            break
+    except Exception:
+        pass
+    time.sleep(5)
+else:
+    raise RuntimeError("O servidor não ficou pronto em 15 minutos. Veja o registro (célula 7).")
+'''),
+        md("## 6. Abrir a interface\nA interface aparece abaixo. Se ficar em branco ou cortada, use o link da célula seguinte para abrir numa aba."),
+        code('''
+from google.colab import output
+
+print("Endereço desta sessão (só abre na sua conta do Google):")
+print(output.eval_js("google.colab.kernel.proxyPort(8000)"))
+output.serve_kernel_port_as_iframe(8000, height=850)
+'''),
+        code('''
+# Alternativa: abrir numa aba própria
+output.serve_kernel_port_as_window(8000)
+'''),
+        md("## 7. Se algo der errado\nMostra o fim do registro do servidor (nunca imprime as chaves)."),
+        code('''
+!tail -n 40 /content/api.log
+'''),
+        md("## 8. Desligar o servidor\nRode quando terminar, para liberar a GPU."),
+        code('''
+if "servidor" in globals() and servidor.poll() is None:
+    servidor.terminate()
+    servidor.wait()
+    print("Servidor desligado.")
+else:
+    print("O servidor já estava desligado.")
+'''),
+    ]
+
+
 def pipeline():
     return [
         md("""
@@ -818,6 +963,7 @@ def main():
     salvar("2_buscar.ipynb", buscar())
     salvar("3_pipeline.ipynb", pipeline())
     salvar("4_perguntar.ipynb", perguntar())
+    salvar("5_interface.ipynb", interface())
 
 
 if __name__ == "__main__":

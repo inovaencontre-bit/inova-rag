@@ -12,10 +12,12 @@ import logging
 import os
 import re
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 import citacoes
@@ -151,3 +153,10 @@ def conversas():
 def health():
     return {"ok": True, "patentes": _estado["n_patentes"], "llm": os.environ.get("INOVA_LLM", "claude"),
             "rerank": recuperar.RERANK, "nota_minima": recuperar.NOTA_MINIMA}
+
+
+# Opcional (usado no Colab, notebook 5): se INOVA_FRONT_DIST aponta para o front já montado (npm run build), o próprio
+# backend serve a tela no mesmo endereço da API. Vem por ÚLTIMO para as rotas acima terem prioridade.
+_dist = os.environ.get("INOVA_FRONT_DIST")
+if _dist and Path(_dist).is_dir():
+    app.mount("/", StaticFiles(directory=_dist, html=True), name="front")

@@ -12,6 +12,12 @@
       "runtimeExecutable": "python",
       "runtimeArgs": ["-c", "import os; os.environ.setdefault('INOVA_LLM', 'falso'); os.environ.setdefault('INOVA_RERANK', '0'); import sklearn, uvicorn; uvicorn.run('api:app', app_dir='src', port=8000)"],
       "port": 8000
+    },
+    {
+      "name": "inova-interface",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-c", "import os; os.environ.setdefault('INOVA_LLM', 'falso'); os.environ.setdefault('INOVA_RERANK', '0'); os.environ.setdefault('INOVA_FRONT_DIST', 'frontend/encontra-prototipo/dist'); import sklearn, uvicorn; uvicorn.run('api:app', app_dir='src', port=8000)"],
+      "port": 8000
     }
   ]
 }

@@ -9,7 +9,9 @@ import { PORTFOLIO_SIZE, getMockAnswer, getMockPatentDetails, type MockAnswerKey
 import { INITIAL_HISTORY, SAVED_CONVERSATIONS } from '../mock/history';
 import type { ActiveFilter, AssistantResponse, Citation, PatentDetails, Source } from '../types';
 
-const API_URL = import.meta.env.VITE_API_URL?.replace(/\/$/, '');
+// VITE_API_URL=same-origin: o próprio backend serve esta página (ex.: no Colab), então a API está no mesmo endereço.
+const RAW_API_URL = import.meta.env.VITE_API_URL;
+const API_URL = RAW_API_URL === 'same-origin' ? window.location.origin : RAW_API_URL?.replace(/\/$/, '');
 
 /** true = dados fictícios (sem backend). Com backend real, o selo "patentes fictícias" não se aplica. */
 export const USING_MOCK = !API_URL;
