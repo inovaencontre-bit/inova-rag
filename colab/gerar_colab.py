@@ -739,6 +739,47 @@ output.serve_kernel_port_as_iframe(8000, height=850)
 output.serve_kernel_port_as_window(8000)
 '''),
         md("""
+## 6b. Plano B: link público temporário (se o link do Colab der erro 500)
+Se o diagnóstico da célula 7 mostrar o servidor bem (tudo HTTP 200) e o link da célula 6 falhar, o problema é a "ponte" do Colab.
+Este plano B abre um **túnel da Cloudflare** (gratuito, sem conta): gera um endereço `https://....trycloudflare.com` que abre em qualquer navegador.
+
+⚠️ **O link é público.** Qualquer pessoa que o receba usa a interface, vê os dados das patentes e, **se a `ANTHROPIC_API_KEY` estiver criada, gasta a sua API**.
+O endereço é aleatório e some quando você desliga (célula 8) ou a sessão cai, mas não o compartilhe fora do grupo. Para não gastar a API, apague o segredo
+`ANTHROPIC_API_KEY` antes e reinicie o servidor (célula 5): as respostas viram o texto de teste.
+Para abrir, mude `ABRIR_LINK_PUBLICO` para `True`. O programa do túnel (`cloudflared`) é baixado do GitHub oficial da Cloudflare.
+"""),
+        code('''
+ABRIR_LINK_PUBLICO = False      # mude para True só se entendeu o aviso acima
+
+import re, subprocess, time, urllib.request
+
+if not ABRIR_LINK_PUBLICO:
+    print("Nada foi aberto. Para abrir o link público, mude ABRIR_LINK_PUBLICO para True e rode de novo.")
+else:
+    if not os.path.exists("/content/cloudflared"):
+        urllib.request.urlretrieve("https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64", "/content/cloudflared")
+        os.chmod("/content/cloudflared", 0o755)
+    if "tunel" in globals() and tunel.poll() is None:
+        tunel.terminate()
+        tunel.wait()
+    registro_tunel = open("/content/tunel.log", "w")
+    tunel = subprocess.Popen(["/content/cloudflared", "tunnel", "--url", "http://127.0.0.1:8000", "--no-autoupdate"],
+                             stdout=registro_tunel, stderr=subprocess.STDOUT)
+    link = None
+    for _ in range(40):
+        time.sleep(2)
+        achou = re.search(r"https://[a-z0-9-]+\\.trycloudflare\\.com", open("/content/tunel.log").read())
+        if achou:
+            link = achou.group(0)
+            break
+        if tunel.poll() is not None:
+            break
+    if link:
+        print("Link público (temporário):", link)
+    else:
+        print("Não consegui o link. Registro do túnel:\\n", open("/content/tunel.log").read()[-1500:])
+'''),
+        md("""
 ## 7. Diagnóstico (se a interface não abrir, ou der erro 500)
 Testa o servidor **por dentro** do Colab e mostra o fim do registro (nunca imprime as chaves). Como ler:
 - se aqui tudo dá **HTTP 200**, o servidor está bem e o problema está no caminho do link do Colab (tente a célula "aba própria", ou outro navegador logado na **mesma** conta do Google do Colab);
@@ -760,8 +801,12 @@ for base in ["http://127.0.0.1:8000", "http://localhost:8000"]:
 print("\\nFim do registro do servidor:")
 !tail -n 25 /content/api.log
 '''),
-        md("## 8. Desligar o servidor\nRode quando terminar, para liberar a GPU."),
+        md("## 8. Desligar o servidor (e o link público, se abriu)\nRode quando terminar, para liberar a GPU e fechar o link."),
         code('''
+if "tunel" in globals() and tunel.poll() is None:
+    tunel.terminate()
+    tunel.wait()
+    print("Link público fechado.")
 if "servidor" in globals() and servidor.poll() is None:
     servidor.terminate()
     servidor.wait()
