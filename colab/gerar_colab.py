@@ -638,14 +638,27 @@ Na tela de login, use **qualquer e-mail e qualquer senha**: é só uma tela de p
 import os
 from google.colab import userdata
 
-faltam = []
+SEM_ACESSO = getattr(userdata, "NotebookAccessError", ())
+NAO_EXISTE = getattr(userdata, "SecretNotFoundError", ())
+problemas = []
 for nome in ["GITHUB_TOKEN", "DATABASE_URL"]:
     try:
-        os.environ[nome] = userdata.get(nome)
-    except Exception:
-        faltam.append(nome)
-if faltam:
-    raise RuntimeError(f"Faltam segredos (ou sem 'Acesso ao notebook'): {', '.join(faltam)}. Veja as instruções acima.")
+        valor = userdata.get(nome)
+    except SEM_ACESSO:
+        problemas.append(f"{nome}: existe, mas a chave 'Acesso ao notebook' está DESLIGADA (ligue no painel 🔑)")
+        continue
+    except NAO_EXISTE:
+        problemas.append(f"{nome}: NÃO existe com esse nome exato (confira maiúsculas, sublinhado e espaço no fim)")
+        continue
+    except Exception as e:
+        problemas.append(f"{nome}: não deu para ler ({type(e).__name__})")
+        continue
+    if not (valor or "").strip():
+        problemas.append(f"{nome}: existe, mas está VAZIO")
+        continue
+    os.environ[nome] = valor.strip()
+if problemas:
+    raise RuntimeError("Problema nos segredos:\\n- " + "\\n- ".join(problemas) + "\\nVeja as instruções no topo do notebook.")
 os.environ["INOVA_BANCO"] = "supabase"           # o servidor lê do Supabase
 
 try:
