@@ -14,8 +14,6 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-import pymupdf  # PyMuPDF (antes importado como "fitz", nome obsoleto)
-
 RAIZ = Path(__file__).resolve().parent.parent
 PASTA_NAO_LIDO = RAIZ / "data" / "pdf_nao_lido"  # entrada: você solta o PDF aqui
 PASTA_LIDO = RAIZ / "data" / "pdf_lido"          # PDFs já registrados na lista
@@ -48,6 +46,9 @@ def data_iso(txt: str, rotulo: str) -> str:
 
 def extrair(pdf: Path) -> tuple[dict, list[str]]:
     """Devolve (linha, erros). erros vazio = PDF ok para registrar."""
+    # Importado aqui (e FORA do try): quem só lê o banco (db.py, api.py) não precisa do leitor de PDF, e
+    # a falta dele tem de dar erro claro, não virar "pdf_ilegivel" e mover o PDF para pdf_erro/.
+    import pymupdf  # PyMuPDF (antes importado como "fitz", nome obsoleto)
     try:
         txt = pymupdf.open(pdf)[0].get_text()
     except Exception:
