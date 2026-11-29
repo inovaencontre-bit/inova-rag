@@ -15,7 +15,10 @@ não alteram nada, então não há como estragar o banco.
 
 1. **Abrir no Colab.** Em [colab.research.google.com](https://colab.research.google.com): *Arquivo → Abrir notebook → GitHub*,
    entre com a sua conta do GitHub (a que foi convidada para o repositório) e escolha o repositório `inova-rag`, pasta `colab/`.
-   Se o Colab não listar o repositório privado, autorize o acesso quando ele pedir.
+   **Marque "Incluir repositórios particulares"** nessa janela: sem isso o Colab só pede ao GitHub acesso aos públicos e o
+   notebook dá "Notebook não encontrado / Not Found", mesmo depois de autorizar. Na janela do GitHub, autorize e, se
+   aparecer `inovaencontre-bit` com o botão **Grant**, clique nele. A autorização usa janelas pop-up: se o navegador
+   avisar "pop-up bloqueada", libere para `colab.research.google.com` e clique em "Tentar novamente".
 2. **Criar os dois segredos.** Na barra da esquerda, ícone da **chave** (🔑 *Secrets*) → *Adicionar novo segredo*:
    `SUPABASE_URL` e `SUPABASE_ANON_KEY`. Ligue **"Acesso ao notebook"** em cada um. Os valores o responsável pelo banco passa
    pelo canal privado do grupo (não pelo GitHub). Em Supabase: *Project Settings → API*; a chave é a pública, `anon`/`publishable`.

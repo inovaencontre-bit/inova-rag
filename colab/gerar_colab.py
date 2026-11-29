@@ -682,15 +682,22 @@ else:
         code('''
 !pip install -q fastapi "uvicorn[standard]" "psycopg[binary]" python-dotenv pymupdf "sentence-transformers>=4.0" anthropic scikit-learn numpy requests
 '''),
-        md("## 4. Montar a tela (Node)\nCompila o front para o próprio servidor entregar. Com `VITE_API_URL=same-origin`, a tela usa o mesmo endereço do servidor como API."),
+        md("## 4. Montar a tela (Node)\nCompila o front para o próprio servidor entregar. Com `VITE_API_URL=same-origin`, a tela usa o mesmo endereço do servidor como API.\n"
+           "O Vite 8 exige Node 20.19+ (ou 22.12+); o Node que já vem no Colab pode ser mais antigo, então a célula instala o Node 22 quando precisa."),
         code('''
 %%bash
+set -eo pipefail      # pipefail: sem ele, "npm run build | tail" esconderia uma falha da montagem
 cd /content/inova-rag/frontend/encontra-prototipo
-command -v node >/dev/null 2>&1 || { curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && apt-get install -y -qq nodejs; }
+# Node ausente ou antigo demais para o Vite 8 -> instala o Node 22 (NodeSource, repositório oficial)
+if ! node -e 'const [a,b]=process.versions.node.split(".").map(Number); process.exit(a>22||(a===22&&b>=12)||(a===20&&b>=19)?0:1)' 2>/dev/null; then
+  echo "Node atual: $(node -v 2>/dev/null || echo nenhum) -> instalando o Node 22..."
+  curl -fsSL https://deb.nodesource.com/setup_22.x | bash - >/dev/null
+  apt-get install -y -qq nodejs >/dev/null
+fi
 echo "node $(node -v)"
 npm ci --no-audit --no-fund --loglevel=error
-VITE_API_URL=same-origin npm run build 2>&1 | tail -5
-ls dist
+VITE_API_URL=same-origin npm run build 2>&1 | tail -15
+test -f dist/index.html && echo "Tela montada: dist/index.html ok"
 '''),
         md("""
 ## 5. Ligar o servidor
