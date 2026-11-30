@@ -653,10 +653,15 @@ for nome in ["GITHUB_TOKEN", "DATABASE_URL"]:
     except Exception as e:
         problemas.append(f"{nome}: não deu para ler ({type(e).__name__})")
         continue
-    if not (valor or "").strip():
+    valor = (valor or "").strip().strip("\\"'")
+    if not valor:
         problemas.append(f"{nome}: existe, mas está VAZIO")
         continue
-    os.environ[nome] = valor.strip()
+    if nome == "DATABASE_URL" and not valor.startswith(("postgresql://", "postgres://")):
+        problemas.append("DATABASE_URL: o valor precisa começar com postgresql:// (cole a linha inteira depois de "
+                         "'DATABASE_URL=' do .env, sem aspas). Parece que só um pedaço foi colado.")
+        continue
+    os.environ[nome] = valor
 if problemas:
     raise RuntimeError("Problema nos segredos:\\n- " + "\\n- ".join(problemas) + "\\nVeja as instruções no topo do notebook.")
 os.environ["INOVA_BANCO"] = "supabase"           # o servidor lê do Supabase
